@@ -108,6 +108,8 @@ add('を もらったよ！')
 for t in re.findall(r"\['[^']+', '([^']+)'\]", re.search(r"const FOODS = \[(.*?)\];", nui, re.S).group(1)):
     add(t)
 add('が たべたいな！')
+for t in re.findall(r"'([^']+)'", re.search(r"const NUMS = \[(.*?)\];", nui, re.S).group(1)):
+    add(t)
 add('こんどは')
 for n in range(1, 49):
     add(f'シールが {n}まい あるよ！')
