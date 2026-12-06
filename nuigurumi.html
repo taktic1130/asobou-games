@@ -117,12 +117,18 @@
   /* あそびの メニュー・ゲーム */
   #pmenu { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 2.4vw; flex-wrap: wrap; padding: 12vh 4vw 4vh;
     background: rgba(255,240,247,.55); }
-  #pmenu button { width: clamp(130px, 21vw, 250px); aspect-ratio: 1; border-radius: 34px; border: 7px solid #fff; display: flex; flex-direction: column;
+  #pmenu button { width: clamp(120px, min(19vw, 30vh), 230px); aspect-ratio: 1; border-radius: 34px; border: 7px solid #fff; display: flex; flex-direction: column;
     align-items: center; justify-content: center; box-shadow: 0 8px 0 rgba(0,0,0,.1); animation: pop .45s cubic-bezier(.3,1.6,.5,1) backwards; }
   #pmenu button .i { font-size: clamp(54px, 10vw, 110px); line-height: 1.1; }
   #pmenu button .n { font-size: clamp(15px, 2.4vw, 26px); font-weight: bold; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.18); white-space: nowrap; }
   #pmenu button:active { transform: scale(.92); }
   #pg { position: fixed; z-index: 4; left: 40vw; right: 3vw; top: 13vh; bottom: 5vh; display: grid; gap: 1.6vh 1.2vw; align-content: center; }
+  #pg.quiz { grid-template-columns: repeat(2, minmax(0, 36vh)); justify-content: center; }
+  #pg.quiz button { background: #fff; border-color: #ffe0ee; font-size: clamp(60px, 19vh, 170px); font-weight: bold; color: #ff5e9a; font-family: inherit; }
+  #pg.quiz.abc button { color: #3f8fe0; border-color: #d6ecff; font-size: clamp(50px, 15vh, 140px); }
+  #pg.quiz button.ok { background: #fff4b8; border-color: #ffd23f; box-shadow: 0 0 0 6px #ffe066; }
+  #pg.quiz button.ng { animation: shake .4s; opacity: .45; }
+  @keyframes shake { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
   #pg.mem { grid-template-columns: repeat(4, 1fr); } #pg.cnt { grid-template-columns: repeat(5, 1fr); }
   #pg button { border: 5px solid #fff; border-radius: 22px; padding: 0; aspect-ratio: 1; max-height: 100%; position: relative; box-shadow: 0 5px 0 rgba(0,0,0,.1);
     font-size: clamp(28px, 6.5vh, 70px); display: flex; align-items: center; justify-content: center; transition: transform .25s; }
@@ -154,8 +160,8 @@
     #opts button, #opts.c4a button { aspect-ratio: 1.6; } #opts.c4 button.sw { aspect-ratio: 1; width: 70%; justify-self: center; }
     #acts button { width: 17vw; } #acts { gap: 1.4vw; }
     #pg { left: 3vw; right: 3vw; top: 54vh; bottom: 2vh; align-content: stretch; } #pg.mem { grid-template-rows: repeat(2, 1fr); } #pg.cnt { grid-template-rows: repeat(4, 1fr); }
-    #pg button, #pg.mem button { aspect-ratio: auto; } #bignum { left: 82vw; top: 14vh; }
-    #pmenu button { width: 40vw; }
+    #pg button, #pg.mem button { aspect-ratio: auto; } #pg.quiz { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); } #bignum { left: 82vw; top: 14vh; }
+    #pmenu button { width: 38vw; max-width: 22vh; }
     #dancebtn { right: auto; left: 100px; top: 100px; }
     #decodone { bottom: calc(27.6vh + 14px); }
     #tray { flex-direction: column; height: 26vh; } #ttabs { flex-direction: row; } #ttabs button { width: auto; flex-direction: row; gap: 1vw; }
@@ -173,7 +179,7 @@
 <div id="bignum" class="hide"></div>
 <div id="jkb" class="hide"></div>
 <div id="jkscore" class="hide"></div>
-<button id="dancebtn" class="hide">💃 いっしょに おどる</button>
+<button id="dancebtn" class="hide">🎉 いっしょに あそぶ</button>
 <div id="dmoves" class="hide"></div>
 <button id="decodone" class="hide">🧸 おせわに もどる</button>
 <div id="tray" class="hide"><div id="ttabs"></div><div id="titems"></div></div>
@@ -514,6 +520,10 @@ function spot() {
   if (mode === 'toilet') return { x: W * .5, y: H * .62, s };
   if (mode === 'bath') return { x: W * .5, y: H * .66, s };
   if (mode === 'sleep') return { x: W * .45, y: H * .7, s };
+  if (mode === 'hanabi') return { x: W * .36, y: H * .95, s: s * .72 };
+  if (mode === 'bday') return { x: W * .2, y: H * .8, s: s * .85 };
+  if (mode === 'xmas') return { x: W * .17, y: H * .8, s: s * .8 };
+  if (mode === 'play' && (pgame === 'kana' || pgame === 'abc')) return W > H ? { x: W * .2, y: H * .74, s: Math.min(s, W * .1) } : { x: W * .5, y: H * .4, s: s * .8 };
   if (mode === 'dance') return { x: W * (W > H ? .36 : .3), y: H * .72, s: W > H ? s : s * .85 };
   if (mode === 'room') return { x: W * mainX, y: H * .7, s };
   if (mode === 'play' && (pgame === 'mem' || pgame === 'count')) return W > H ? { x: W * .2, y: H * .74, s: Math.min(s, W * .1) } : { x: W * .5, y: H * .4, s: s * .8 };
@@ -789,7 +799,10 @@ cv.addEventListener('pointerdown', e => {
     else if (onPlush(x, y)) { hop(); setExpr('happy', 'open', .8, true); }
     return;
   }
-  if (mode === 'room' && fr && fr.st === 'stay' && friendHit(x, y)) { fr.jumpT = 0; S.boing(); startDance(); return; }
+  if (mode === 'room' && fr && fr.st === 'stay' && friendHit(x, y)) { fr.jumpT = 0; S.boing(); friendMenu(); return; }
+  if (mode === 'hanabi') { if (y < H * .72) launch(x, y, true); return; }
+  if (mode === 'bday') { bdayTap(x, y); return; }
+  if (mode === 'xmas') { xmasTap(x, y); return; }
   if (mode === 'dance') { if (onPlush(x, y)) { hop(); } else if (friendHit(x, y)) { fr.jumpT = 0; S.boing(); } else A.fx(x, y, A.pick(['🎵', '✨', '💖'])); return; }
   if (mode === 'make' || mode === 'room') {
     if (onPlush(x, y)) {
@@ -919,14 +932,18 @@ let pgame = null, jk = null;
 const NUMS = ['いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう', 'じゅう', 'じゅういち', 'じゅうに', 'じゅうさん', 'じゅうよん', 'じゅうご', 'じゅうろく', 'じゅうなな', 'じゅうはち', 'じゅうきゅう', 'にじゅう'];
 function hidePG() { for (const id of ['pmenu', 'pg', 'bignum', 'jkb', 'jkscore']) $(id).classList.add('hide'); clearTimeout(pgT); }
 let pgT = null;
-function playMenu() {
+function menu(items, cb) {
   const m = $('pmenu'); m.innerHTML = ''; m.classList.remove('hide');
-  [['ball', '⚽', 'ボール', '#ff8fa8'], ['jk', '✊', 'じゃんけん', '#ffb84d'], ['mem', '🃏', 'しんけいすいじゃく', '#9b8bff'], ['count', '🔢', 'かぞえよう', '#4fc4a0']].forEach(([k, i, n, c], j) => {
-    const b = document.createElement('button'); b.style.background = c; b.style.animationDelay = j * .08 + 's';
+  items.forEach(([k, i, n, c], j) => {
+    const b = document.createElement('button'); b.style.background = c; b.style.animationDelay = j * .06 + 's';
     b.innerHTML = `<span class="i">${i}</span><span class="n">${n}</span>`;
-    b.addEventListener('pointerdown', e => { e.stopPropagation(); S.pop(); m.classList.add('hide'); startGame(k); });
+    b.addEventListener('pointerdown', e => { e.stopPropagation(); S.pop(); m.classList.add('hide'); cb(k); });
     m.appendChild(b);
   });
+}
+function playMenu() {
+  menu([['ball', '⚽', 'ボール', '#ff8fa8'], ['jk', '✊', 'じゃんけん', '#ffb84d'], ['mem', '🃏', 'しんけいすいじゃく', '#9b8bff'], ['count', '🔢', 'かぞえよう', '#4fc4a0'],
+    ['kana', '<b style="font-family:inherit">あ</b>', 'あいうえお', '#ff6f91'], ['abc', '<b style="font-family:inherit">ABC</b>', 'ABC', '#3fa7ff']], startGame);
   tip('🎈 なにして あそぶ？'); A.say('なにして あそぶ？');
 }
 function startGame(k) {
@@ -943,6 +960,7 @@ function startGame(k) {
   }
   if (k === 'mem') memStart();
   if (k === 'count') countStart();
+  if (k === 'kana' || k === 'abc') quizStart(k);
 }
 // じゃんけん
 const JK_WIN = { '✊': '✌️', '✌️': '✋', '✋': '✊' };
@@ -1061,7 +1079,7 @@ function stepFriend(dt) {
   if (!fr) return;
   if (fr.jumpT >= 0) { fr.jumpT += dt / .5; if (fr.jumpT >= 1) fr.jumpT = -1; }
   if (fr.spinT >= 0) { fr.spinT += dt / .6; if (fr.spinT >= 1) fr.spinT = -1; }
-  if (mode === 'dance') return;
+  if (mode === 'dance' || PARTY.includes(mode)) return;
   const d = fr.tx - fr.x; fr.x += Math.sign(d) * Math.min(Math.abs(d), dt * .35);
   if (fr.st === 'in' && Math.abs(d) < .001) fr.st = 'stay';
   if (fr.st === 'stay' && mode === 'room') { fr.stay += dt; if (fr.stay > 35) { A.say('またね！'); friendLeave(); } }
@@ -1079,6 +1097,19 @@ function drawFriendAt(x, y, s, pose, rot, sx) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0); ctx.scale(sx || 1, 1); ctx.translate(-x, -y);
   drawPlush(ctx, fr.L, x, y - j, s, pose); ctx.restore();
 }
+function friendMenu() {
+  if (!fr) return;
+  fr.stay = 0; $('dancebtn').classList.add('hide'); $('acts').classList.add('hide'); $('want').classList.remove('on');
+  menu([['dance', '💃', 'ダンス', '#ff9f43'], ['hanabi', '🎆', 'はなび', '#5b5fd6'], ['bday', '🎂', 'たんじょうびかい', '#ff6f91'], ['xmas', '🎄', 'クリスマス', '#3fae6a']], k => {
+    if (k === 'dance') startDance(); else startParty(k);
+  });
+  tip('🎉 なにして あそぼうか？'); A.say('なにして あそぼうか？');
+}
+function partyEnd(msg) {
+  const m = mode; S.fanfare(); A.say(msg); tip('🎉 たのしかった！', 2200); setExpr('happy', 'open', 2, true); hop(); if (fr) { fr.armsUp = time + 2; fr.jumpT = 0; }
+  ST.play = 100; saveST();
+  setTimeout(() => { if (mode !== m) return; goRoom(false); friendLeave(); cares++; setTimeout(() => gift(cares % 3 === 0), 1500); }, 2600);
+}
 function drawFriendRoom() {
   if (!fr) return;
   const s = spot().s * .88, walking = fr.st !== 'stay';
@@ -1086,7 +1117,8 @@ function drawFriendRoom() {
   drawFriendAt(x, y, s, friendPose(false), walking ? Math.sin(time * 9) * .06 : 0, fr.st === 'out' ? -1 : 1);
 }
 function friendHit(x, y) { if (!fr) return false; const s = spot().s * .88, fx = (mode === 'dance' ? danceFX() : fr.x * W); return Math.abs(x - fx) < s * 1.1 && y < H * .72 && y > H * .72 - s * 3.2; }
-function danceFX() { return W * (W > H ? .64 : .7); }
+const PARTY = ['hanabi', 'bday', 'xmas'];
+function danceFX() { return W * (mode === 'hanabi' ? .64 : mode === 'bday' ? .8 : mode === 'xmas' ? .83 : W > H ? .64 : .7); }
 // ダンス
 function startDance() {
   if (!fr) return;
@@ -1164,12 +1196,249 @@ function drawDance() {
   if (spinT >= 0) { spinT += 1 / 60 / .6; if (spinT >= 1) spinT = -1; }
   // おわり
   if (song && song.beat && song.a.currentTime > song.end) {
-    song = null; S.fanfare(); A.say('たのしかった！ またね！'); tip('🎉 たのしかった！', 2200); setExpr('happy', 'open', 2, true); hop(); fr.armsUp = time + 2;
-    ST.play = 100; saveST(); $('dmoves').classList.add('hide');
-    setTimeout(() => { if (mode !== 'dance') return; goRoom(false); friendLeave(); cares++; setTimeout(() => gift(cares % 3 === 0), 1500); }, 2400);
+    song = null; $('dmoves').classList.add('hide'); partyEnd('たのしかった！ またね！');
   }
 }
-$('dancebtn').addEventListener('pointerdown', e => { e.stopPropagation(); S.pop(); startDance(); });
+$('dancebtn').addEventListener('pointerdown', e => { e.stopPropagation(); S.pop(); friendMenu(); });
+
+// ---------- メロディ（オルゴールの おと） ----------
+const nfreq = n => { const m = /^([A-G])(#?)(\d)$/.exec(n); return 440 * Math.pow(2, ({ C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }[m[1]] + (m[2] ? 1 : 0) + (m[3] - 4) * 12) / 12); };
+// tune: 'E5:1 G4:.5 .:1'（おと:はく） / bass: [[はく, おと], …]
+function playTune(tune, beat, bass, bells) {
+  stopSong();
+  let a; try { a = A.ac(); } catch (e) { return; }
+  const m = a.createGain(); m.gain.value = .9; m.connect(a.destination);
+  const dl = a.createDelay(), fb = a.createGain(), wet = a.createGain(), lp = a.createBiquadFilter();
+  dl.delayTime.value = .21; fb.gain.value = .25; wet.gain.value = .2; lp.type = 'lowpass'; lp.frequency.value = 2600;
+  const dry = a.createGain(); dry.connect(m); dry.connect(dl); dl.connect(lp).connect(fb).connect(dl); lp.connect(wet).connect(m);
+  const t0 = a.currentTime + .35; let b = 0;
+  for (const tok of tune.trim().split(/\s+/)) { const [n, d] = tok.split(':'); const len = +d;
+    if (n !== '.') box(a, dry, nfreq(n), t0 + b * beat, Math.max(1.2, len * beat * 1.6), .15); b += len; }
+  for (const [bb, n] of bass || []) box(a, dry, nfreq(n), t0 + bb * beat, 1.8, .07);
+  if (bells) { const nz = a.createBuffer(1, a.sampleRate * .15, a.sampleRate), nd = nz.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    for (let q = 0; q < b; q++) { const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = t0 + q * beat; src.buffer = nz; f.type = 'highpass'; f.frequency.value = 6000;
+      g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.0001, t + .12); src.connect(f).connect(g).connect(m); src.start(t); } }
+  song = { a, m, t0, end: t0 + b * beat, beat };
+}
+function songDone() { return song && song.a.currentTime > song.end + .4; }
+function partyPlush(dark) {
+  // ふたりを よこに ならべて かく（うたの あいだは ゆらゆら）
+  const p = plushXY(), pose = plushPose(), bt = song && song.beat ? (song.a.currentTime - song.t0) / song.beat : 0, on = song && bt > 0 && !songDone();
+  const sw = on ? Math.sin(Math.PI * bt) * .07 : 0;
+  shadow(p); ctx.save(); ctx.translate(p.x, spot().y); ctx.rotate(sw); ctx.translate(-p.x, -spot().y); drawPlush(ctx, L, p.x, p.y, p.s, pose); ctx.restore();
+  if (fr) drawFriendAt(danceFX(), spot().y, spot().s * .95, friendPose(dark), -sw);
+}
+function startParty(k) {
+  enter(k); fr.st = 'stay'; cnt = 0; step = 'start';
+  if (k === 'hanabi') { rockets = []; sparks = []; flash = 0; lastLaunch = time; tip('🎆 そらを タッチしてね'); A.say('はなび しよう！ そらを タッチしてね'); }
+  if (k === 'bday') {
+    candles = [1, 1, 1, 1, 1]; smokes = []; step = 'song'; tip('🎵 ハッピーバースデー');
+    A.say([NAMES[fr.L.animal], 'の おたんじょうびかい だよ！']);
+    setTimeout(() => { if (mode !== 'bday') return;
+      playTune('G4:.75 G4:.25 A4:1 G4:1 C5:1 B4:2 G4:.75 G4:.25 A4:1 G4:1 D5:1 C5:2 G4:.75 G4:.25 G5:1 E5:1 C5:1 B4:1 A4:2 F5:.75 F5:.25 E5:1 C5:1 D5:1 C5:3', .55,
+        [[1, 'C3'], [4, 'G3'], [7, 'G3'], [10, 'C3'], [13, 'C3'], [16, 'F3'], [19, 'C3'], [20, 'G3'], [22, 'C3']]); }, 2600);
+  }
+  if (k === 'xmas') { orns = []; star = false; santa = -1; gifts = []; step = 'deco'; tip('🎄 ツリーを タッチして かざろう'); A.say('クリスマス パーティー だよ！ ツリーを かざろう！'); }
+}
+// はなび
+let rockets = [], sparks = [], flash = 0, lastLaunch = 0;
+const STARS = Array.from({ length: 70 }, (_, i) => [(i * 73 % 100) / 100, (i * 37 % 61) / 100, (i % 5) * .3 + .6]);
+const HCOL = ['#ff5e7e', '#ffd23f', '#3fd0ff', '#7ee08a', '#c58bff', '#ff9f43', '#ffffff'];
+function launch(x, y, user) {
+  if (mode !== 'hanabi' || step === 'end') return;
+  rockets.push({ x0: x + (Math.random() - .5) * W * .05, x, y, t: 0, dur: .7 + Math.random() * .3, col: A.pick(HCOL), col2: A.pick(HCOL), kind: A.pick(['peony', 'peony', 'ring', 'heart', 'willow', 'two']) });
+  A.tone(500, .7, 'sine', .04, 0, 1500); lastLaunch = time;
+  if (user && step !== 'finale') { cnt++;
+    if (cnt === 12) { step = 'finale'; A.say('さいごは おおきな はなびだよ！'); tip('🎆 さいごは おおきな はなび！', 2500);
+      for (let i = 0; i < 9; i++) setTimeout(() => mode === 'hanabi' && launch(W * (.15 + Math.random() * .7), H * (.12 + Math.random() * .3)), 600 + i * 260);
+      setTimeout(() => { if (mode === 'hanabi') { step = 'end'; partyEnd('きれい だったね！ たのしかった！ またね！'); } }, 6500); } }
+}
+function explode(r) {
+  const n = r.kind === 'willow' ? 60 : r.kind === 'ring' || r.kind === 'heart' ? 60 : 90, sp = Math.min(W, H) * (r.kind === 'willow' ? .28 : .42);
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2; let vx = Math.cos(a), vy = Math.sin(a), k = i % 3 === 0 ? .95 + Math.random() * .1 : .3 + Math.random() * .65;
+    if (r.kind === 'ring') k = 1;
+    if (r.kind === 'heart') { vx = Math.pow(Math.sin(a), 3); vy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16; k = 1; }
+    sparks.push({ x: r.x, y: r.y, vx: vx * sp * k, vy: vy * sp * k, life: 1, dec: r.kind === 'willow' ? .45 : .7 + Math.random() * .3,
+      col: r.kind === 'two' && i % 2 ? r.col2 : r.kind === 'willow' ? '#ffd27a' : r.col, g: r.kind === 'willow' ? .5 : .25 });
+  }
+  flash = Math.min(1, flash + .7);
+  A.noise(.9, .22, 0, 180); A.tone(90, .5, 'sine', .25, 0, 40); A.noise(1.2, .05, .25, 4000);
+  if (Math.random() < .5) setTimeout(() => mode === 'hanabi' && A.say(A.pick(['きれい〜！', 'たまや〜！', 'わあ！'])), 300);
+  setExpr('happy', 'open', 1); if (fr) fr.armsUp = time + .8;
+}
+function drawHanabi(dt) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#090c2a'); g.addColorStop(.7, '#262b66'); g.addColorStop(1, '#3a3270');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (const [sx, sy, k] of STARS) { ctx.globalAlpha = .4 + .4 * Math.sin(time * 2 * k + sx * 20); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sx * W, sy * H * .7, U * .25 * k, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1; emo('🌙', W * .88, H * .12, Math.min(W, H) * .08);
+  if (step !== 'end' && time - lastLaunch > 2.6) launch(W * (.15 + Math.random() * .7), H * (.12 + Math.random() * .3));
+  ctx.globalCompositeOperation = 'lighter';
+  for (const r of rockets) { r.t += dt / r.dur; const t = Math.min(1, r.t), e = 1 - Math.pow(1 - t, 2), x = r.x0 + (r.x - r.x0) * e, y = H * .85 + (r.y - H * .85) * e;
+    ctx.fillStyle = '#ffe9b0'; ctx.beginPath(); ctx.arc(x, y, U * .6, 0, 7); ctx.fill();
+    for (let k = 1; k < 6; k++) { ctx.globalAlpha = .5 - k * .08; ctx.beginPath(); ctx.arc(x, y + k * U * 1.2, U * .4, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
+    if (r.t >= 1) { r.done = true; explode(r); } }
+  rockets = rockets.filter(r => !r.done);
+  for (const p of sparks) { p.vx *= Math.pow(.25, dt); p.vy *= Math.pow(.25, dt); p.vy += H * p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * p.dec;
+    ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.4)); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, U * .55 * (.4 + p.life), 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; sparks = sparks.filter(p => p.life > 0);
+  flash *= Math.pow(.08, dt);
+  if (flash > .02) { ctx.fillStyle = `rgba(255,235,200,${flash * .18})`; ctx.fillRect(0, 0, W, H); }
+  // おか
+  ctx.fillStyle = '#16183a'; ctx.beginPath(); ctx.moveTo(0, H * .86); ctx.quadraticCurveTo(W * .25, H * .78, W * .5, H * .85); ctx.quadraticCurveTo(W * .78, H * .9, W, H * .8); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+  partyPlush(true);
+  { const dk = Math.max(0, .38 - flash * .3), gd = ctx.createLinearGradient(0, H * .5, 0, H * .8); gd.addColorStop(0, 'rgba(10,12,40,0)'); gd.addColorStop(1, `rgba(10,12,40,${dk})`); ctx.fillStyle = gd; ctx.fillRect(0, H * .5, W, H * .5); }
+}
+// たんじょうびかい
+let candles = [], smokes = [];
+function cakeGeo() { const cw = Math.min(W * .26, H * .34), cx = W / 2, ty = H * .74; return { cw, cx, ty, top: ty - cw * .34 - cw * .26 }; }
+function bdayTap(x, y) {
+  if (step === 'blow') {
+    const c = cakeGeo(); candles.forEach((on, i) => { const cx = c.cx + (i - 2) * c.cw * .13, cy = c.top - c.cw * .1;
+      if (on && Math.abs(x - cx) < c.cw * .08 && Math.abs(y - cy) < c.cw * .2) { candles[i] = 0; A.noise(.35, .14, 0, 900); for (let k = 0; k < 4; k++) smokes.push({ x: cx, y: cy - c.cw * .08, t: k * -.12 }); } });
+    if (candles.every(v => !v)) { step = 'yay'; S.fanfare(); A.say('おたんじょうび おめでとう！'); tip('🎉 おめでとう！', 2000); A.confetti(W / 2, H * .4, 26); hop(); fr.jumpT = 0; fr.armsUp = time + 2;
+      setTimeout(() => { if (mode === 'bday') { step = 'pop'; tip('🎉 タッチで クラッカー！'); A.say('クラッカー パーン！'); } }, 2400); }
+    else if (candles.filter(v => v).length === 4) A.say('ふーっ！');
+    return;
+  }
+  if (step === 'pop') {
+    cnt++; A.noise(.25, .3, 0, 2500); A.tone(1200, .15, 'triangle', .1);
+    const cols = ['#ff5e7e', '#ffd23f', '#3fa7ff', '#7ee08a', '#c58bff'];
+    for (let i = 0; i < 26; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, v = Math.min(W, H) * (.4 + Math.random() * .5);
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.4, col: A.pick(cols), r: U * (.6 + Math.random() * .7) }); }
+    A.fx(x, y - 30, '🎉');
+    if (cnt === 6) { step = 'end'; partyEnd('たのしかった！ またね！'); }
+  }
+}
+function drawBday(dt) {
+  drawRoom();
+  // ガーランド
+  const n = 11, fc = ['#ff5e7e', '#ffd23f', '#3fa7ff', '#7ee08a', '#c58bff'], gy = x => H * .06 + Math.sin(Math.PI * (((x / W * 2) % 1))) * H * .05;
+  ctx.strokeStyle = '#c77a9a'; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i <= 40; i++) ctx.lineTo(W * i / 40, gy(W * i / 40)); ctx.stroke();
+  for (let i = 0; i < n * 2; i++) { const x = W * (i + .5) / (n * 2), y0 = gy(x), w = W / (n * 2) * .7;
+    ctx.fillStyle = fc[i % 5]; ctx.beginPath(); ctx.moveTo(x - w / 2, y0); ctx.lineTo(x + w / 2, y0); ctx.lineTo(x, y0 + w * 1.1); ctx.fill(); }
+  ctx.fillStyle = '#ff4f9a'; ctx.font = `bold ${Math.min(W * .045, H * .055)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 8; ctx.lineJoin = 'round'; ctx.strokeText('おたんじょうび おめでとう', W / 2, H * .24); ctx.fillText('おたんじょうび おめでとう', W / 2, H * .24);
+  for (const [bx, k] of [[.06, 0], [.94, 1.7], [.13, 3.1], [.87, .9]]) emo('🎈', W * bx, H * (.36 + Math.sin(time * 1.4 + k) * .02 + (k > 1.5 ? .1 : 0)), Math.min(W, H) * .09);
+  // テーブル
+  const c = cakeGeo(), tw = c.cw * 1.9;
+  ctx.fillStyle = '#fff'; rrect(c.cx - tw / 2, c.ty, tw, H * .07, 14); ctx.fill();
+  ctx.fillStyle = '#ffd6e8'; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.arc(c.cx - tw / 2 + tw * (i + .5) / 9, c.ty + H * .07, tw / 18, 0, Math.PI); ctx.fill(); }
+  // ケーキ
+  const b1 = c.cw * .34, b2 = c.cw * .26;
+  ctx.fillStyle = '#fffaf2'; rrect(c.cx - c.cw / 2, c.ty - b1, c.cw, b1, 12); ctx.fill();
+  ctx.fillStyle = '#ff9fc4'; ctx.beginPath(); ctx.moveTo(c.cx - c.cw / 2, c.ty - b1 + 4);
+  for (let i = 0; i <= 10; i++) ctx.lineTo(c.cx - c.cw / 2 + c.cw * i / 10, c.ty - b1 + (i % 2 ? b1 * .3 : b1 * .12));
+  ctx.lineTo(c.cx + c.cw / 2, c.ty - b1); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffc2da'; rrect(c.cx - c.cw * .35, c.ty - b1 - b2, c.cw * .7, b2 + 6, 10); ctx.fill();
+  for (let i = 0; i < 5; i++) emo('🍓', c.cx - c.cw * .42 + c.cw * .21 * i, c.ty - b1 - c.cw * .01, c.cw * .12);
+  candles.forEach((on, i) => { const cx = c.cx + (i - 2) * c.cw * .13, top = c.top;
+    ctx.fillStyle = ['#7ec8ff', '#ffd23f', '#ff8fb8', '#9be3a6', '#c7a2ff'][i]; ctx.fillRect(cx - c.cw * .018, top - c.cw * .1, c.cw * .036, c.cw * .1 + 2);
+    if (on) { const fl = 1 + Math.sin(time * 18 + i) * .12, fy = top - c.cw * .15;
+      const gg = ctx.createRadialGradient(cx, fy, 0, cx, fy, c.cw * .12); gg.addColorStop(0, 'rgba(255,220,120,.6)'); gg.addColorStop(1, 'rgba(255,220,120,0)');
+      ctx.fillStyle = gg; ctx.fillRect(cx - c.cw * .12, fy - c.cw * .12, c.cw * .24, c.cw * .24);
+      ctx.fillStyle = '#ffb02e'; ctx.beginPath(); ctx.ellipse(cx, fy, c.cw * .025, c.cw * .05 * fl, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff6b0'; ctx.beginPath(); ctx.ellipse(cx, fy + c.cw * .01, c.cw * .012, c.cw * .025 * fl, 0, 0, 7); ctx.fill(); } });
+  for (const sm of smokes) { sm.t += dt; if (sm.t < 0) continue; ctx.globalAlpha = Math.max(0, .5 - sm.t * .3); ctx.fillStyle = '#ccc'; ctx.beginPath(); ctx.arc(sm.x + Math.sin(sm.t * 5) * 6, sm.y - sm.t * H * .08, U * (.6 + sm.t), 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1; smokes = smokes.filter(s2 => s2.t < 1.8);
+  partyPlush(false);
+  if (candles.some(v => v)) { ctx.fillStyle = 'rgba(40,20,60,.22)'; ctx.fillRect(0, 0, W, H); }
+  if (step === 'song' && songDone()) { step = 'blow'; song = null; tip('🕯️ ろうそくを タッチして ふーっ！'); A.say('ろうそくを ふーって してね！'); }
+  if (step === 'blow') { ctx.strokeStyle = 'rgba(255,230,120,.8)'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(c.cx, c.top - c.cw * .12, c.cw * .4 + Math.sin(time * 5) * 4, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+}
+// クリスマス
+let orns = [], star = false, santa = -1, gifts = [];
+const flakes = Array.from({ length: 60 }, () => [Math.random(), Math.random(), .5 + Math.random()]);
+function treeGeo() { const th = H * .58, tw = th * .66; return { cx: W / 2, top: H * .82 - th, th, tw }; }
+function xmasTap(x, y) {
+  const t = treeGeo(), v = (y - t.top) / t.th;
+  if (step === 'deco') {
+    if (v > .14 && v < .86 && Math.abs(x - t.cx) < t.tw * .5 * v * .95) {
+      orns.push({ u: (x - t.cx) / (t.tw / 2), v, e: A.pick(['🔴', '🟡', '🔵', '🍬', '🔔', '🎀', '🍭', '🟣']) }); A.tone(1200 + orns.length * 80, .3, 'sine', .14); A.fx(x, y, '✨');
+      if (orns.length === 8) { step = 'star'; tip('⭐ てっぺんに ほしを のせよう'); A.say('てっぺんに ほしを のせよう！'); }
+    } else S.tap();
+  } else if (step === 'star') {
+    if (Math.hypot(x - t.cx, y - t.top) < t.th * .14) { star = true; step = 'party'; S.sparkle(); A.confetti(t.cx, t.top, 10, ['⭐', '✨']);
+      tip('🎅 メリークリスマス！'); A.say('メリークリスマス！');
+      setTimeout(() => { if (mode !== 'xmas') return;
+        playTune('E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2 ' +
+          'E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 G5:1 G5:1 F5:1 D5:1 C5:4', .34,
+          ['C3', 'C3', 'C3', 'C3', 'F3', 'C3', 'G3', 'G3', 'C3', 'C3', 'C3', 'C3', 'F3', 'C3', 'G3', 'C3'].flatMap((n, i) => [[i * 4, n], [i * 4 + 2, n.replace('3', '4')]]), true);
+        santa = 0; setTimeout(() => mode === 'xmas' && A.say('サンタさんが きたよ！'), 3500); }, 1500);
+    } else S.tap();
+  } else A.fx(x, y, A.pick(['❄️', '⭐', '✨']));
+}
+function drawXmas(dt) {
+  drawRoom(); ctx.fillStyle = 'rgba(30,40,90,.25)'; ctx.fillRect(0, 0, W, H);
+  const t = treeGeo();
+  ctx.fillStyle = '#8b5a3c'; ctx.fillRect(t.cx - t.tw * .07, t.top + t.th * .9, t.tw * .14, t.th * .08);
+  ctx.fillStyle = '#e8453c'; rrect(t.cx - t.tw * .16, t.top + t.th * .96, t.tw * .32, t.th * .1, 8); ctx.fill();
+  for (const [a, b, col] of [[.55, 1, '#1f7a46'], [.3, .72, '#27904f'], [0, .45, '#33a65c']]) {
+    const y0 = t.top + t.th * a, y1 = t.top + t.th * b * .93, w = t.tw * .5 * b;
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(t.cx, y0); ctx.quadraticCurveTo(t.cx + w * .5, y1 - (y1 - y0) * .3, t.cx + w, y1); ctx.quadraticCurveTo(t.cx, y1 + t.th * .05, t.cx - w, y1);
+    ctx.quadraticCurveTo(t.cx - w * .5, y1 - (y1 - y0) * .3, t.cx, y0); ctx.fill(); }
+  if (step === 'party' || step === 'end') { const lc = ['#ff5e7e', '#ffd23f', '#3fd0ff', '#ffffff', '#7ee08a'];
+    for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) { const v = .25 + r * .17 + i * .012, u = -1 + i / 4, x = t.cx + u * t.tw * .5 * v * .9, y = t.top + t.th * v + u * t.th * .03;
+      ctx.globalAlpha = .5 + .5 * Math.sin(time * 5 + i + r * 2); ctx.fillStyle = lc[(i + r) % 5]; ctx.beginPath(); ctx.arc(x, y, U * .7, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
+  for (const o of orns) emo(o.e, t.cx + o.u * t.tw / 2, t.top + o.v * t.th, Math.min(W, H) * .045);
+  if (star) emo('⭐', t.cx, t.top - t.th * .02, t.th * .16 * (1 + Math.sin(time * 4) * .05));
+  else if (step === 'star') { ctx.globalAlpha = .4 + .3 * Math.sin(time * 6); emo('⭐', t.cx, t.top - t.th * .02, t.th * .16); ctx.globalAlpha = 1; }
+  // サンタ
+  if (santa >= 0) { santa += dt / 8; const sx = W * (1.15 - santa * 1.5), sy = H * (.16 + Math.sin(santa * 9) * .03), z = Math.min(W, H) * .08;
+    emo('🦌', sx - z * 1.7, sy, z); emo('🦌', sx - z * .85, sy + z * .1, z); emo('🎅', sx + z * .3, sy - z * .45, z * .8);
+    ctx.save(); ctx.translate(sx + z * .3, sy); ctx.scale(-1, 1); emo('🛷', 0, 0, z * 1.2); ctx.restore();
+    [spot().x, danceFX()].forEach((tx, k) => { if (!gifts[k] && sx < tx + W * .05) { gifts[k] = { x: sx, y: sy, tx, vy: 0, land: false }; A.tone(1568, .3, 'sine', .12); } });
+    if (santa > 1) santa = -2; }
+  for (const g of gifts) if (g) { if (!g.land) { g.vy += H * 1.2 * dt; g.y += g.vy * dt; g.x += (g.tx + W * .06 - g.x) * dt * 2; if (g.y > H * .86) { g.y = H * .86; g.land = true; S.plop(); } } emo('🎁', g.x, g.y - U * 3, Math.min(W, H) * .07); }
+  partyPlush(false);
+  ctx.fillStyle = '#fff'; ctx.globalAlpha = .8;
+  for (const f of flakes) { f[1] += dt * .05 * f[2]; if (f[1] > 1) f[1] = 0; ctx.beginPath(); ctx.arc((f[0] + Math.sin(time + f[2] * 6) * .01) * W, f[1] * H, U * .35 * f[2], 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  if (step === 'party' && songDone()) { step = 'end'; song = null; partyEnd('メリークリスマス！ たのしかった！ またね！'); }
+}
+// あいうえお・ABC
+const KANA = [['あ', 'あり', '🐜'], ['い', 'いぬ', '🐶'], ['う', 'うさぎ', '🐰'], ['え', 'えんぴつ', '✏️'], ['お', 'おにぎり', '🍙'], ['か', 'かさ', '☂️'], ['き', 'きりん', '🦒'], ['く', 'くま', '🐻'],
+  ['け', 'けいと', '🧶'], ['こ', 'こあら', '🐨'], ['さ', 'さかな', '🐟'], ['し', 'しか', '🦌'], ['す', 'すいか', '🍉'], ['た', 'たこ', '🐙'], ['ち', 'ちょうちょ', '🦋'], ['つ', 'つき', '🌙'],
+  ['て', 'てんとうむし', '🐞'], ['と', 'とり', '🐦'], ['な', 'なす', '🍆'], ['に', 'にんじん', '🥕'], ['ぬ', 'ぬいぐるみ', '🧸'], ['ね', 'ねこ', '🐱'], ['は', 'はな', '🌸'], ['ひ', 'ひよこ', '🐥'],
+  ['ふ', 'ふね', '🚢'], ['へ', 'へび', '🐍'], ['ほ', 'ほし', '⭐'], ['み', 'みかん', '🍊'], ['む', 'むし', '🐛'], ['め', 'めがね', '👓'], ['も', 'もも', '🍑'], ['や', 'やま', '⛰️'],
+  ['ゆ', 'ゆきだるま', '⛄'], ['ら', 'らいおん', '🦁'], ['り', 'りんご', '🍎'], ['れ', 'れもん', '🍋'], ['ろ', 'ろけっと', '🚀'], ['わ', 'わに', '🐊']];
+const ABC = [['A', 'エー', 'アップル', '🍎'], ['B', 'ビー', 'ボール', '⚽'], ['C', 'シー', 'キャット', '🐱'], ['D', 'ディー', 'ドッグ', '🐶'], ['E', 'イー', 'エッグ', '🥚'], ['F', 'エフ', 'フィッシュ', '🐟'],
+  ['G', 'ジー', 'グレープ', '🍇'], ['H', 'エイチ', 'ハット', '🎩'], ['I', 'アイ', 'アイスクリーム', '🍦'], ['J', 'ジェー', 'ジュース', '🧃'], ['K', 'ケー', 'カイト', '🪁'], ['L', 'エル', 'ライオン', '🦁'],
+  ['M', 'エム', 'ムーン', '🌙'], ['N', 'エヌ', 'ノーズ', '👃'], ['O', 'オー', 'オレンジ', '🍊'], ['P', 'ピー', 'ピッグ', '🐷'], ['Q', 'キュー', 'クイーン', '👸'], ['R', 'アール', 'ラビット', '🐰'],
+  ['S', 'エス', 'サン', '☀️'], ['T', 'ティー', 'ツリー', '🌳'], ['U', 'ユー', 'アンブレラ', '☂️'], ['V', 'ブイ', 'バイオリン', '🎻'], ['W', 'ダブリュー', 'ウォッチ', '⌚'], ['X', 'エックス', 'エックスマス', '🎄'],
+  ['Y', 'ワイ', 'ヨーヨー', '🪀'], ['Z', 'ゼット', 'ゼブラ', '🦓']];
+let quiz = null;
+function quizStart(kind) {
+  quiz = { kind, n: 0, used: [] }; $('pg').className = 'quiz' + (kind === 'abc' ? ' abc' : ''); $('pg').innerHTML = '';
+  A.say(kind === 'kana' ? 'あいうえお で あそぼう！' : 'エービーシー で あそぼう！');
+  pgT = setTimeout(quizNext, 1600);
+}
+function quizNext() {
+  if (mode !== 'play' || !quiz) return;
+  const pool = quiz.kind === 'kana' ? KANA : ABC; let cur; do cur = A.pick(pool); while (quiz.used.includes(cur[0]));
+  quiz.used.push(cur[0]); quiz.cur = cur; quiz.miss = 0;
+  const ch = [cur]; while (ch.length < 4) { const o = A.pick(pool); if (!ch.includes(o)) ch.push(o); } ch.sort(() => Math.random() - .5);
+  const g = $('pg'); g.innerHTML = ''; g.classList.remove('hide');
+  for (const c of ch) { const b = document.createElement('button'); b.textContent = quiz.kind === 'kana' ? c[0] : c[0] + c[0].toLowerCase();
+    b.addEventListener('pointerdown', e => { e.stopPropagation(); quizPick(c, b); }); g.appendChild(b); }
+  if (quiz.kind === 'kana') { tip(`${cur[2]} ${cur[1]}の 「${cur[0]}」は どれ？`); A.say(`${cur[1]}の 「${cur[0]}」は どれかな？`); }
+  else { tip(`${cur[3]} ${cur[0]} は どれ？`); A.say(`${cur[2]}の ${cur[1]}は どれかな？`); }
+}
+function quizPick(c, b) {
+  if (!quiz || quiz.lock || b.classList.contains('ng')) return;
+  const cur = quiz.cur;
+  if (c === cur) {
+    quiz.lock = true; quiz.n++; b.classList.add('ok'); S.sparkle(); hop(); setExpr('happy', 'open', 1.2, true); ST.play = Math.min(100, ST.play + 8);
+    const r = b.getBoundingClientRect(); A.confetti(r.left + r.width / 2, r.top + r.height / 2, 8);
+    A.say(quiz.kind === 'kana' ? `ぴんぽーん！ ${cur[1]}の 「${cur[0]}」！` : `ぴんぽーん！ ${cur[1]}！ ${cur[2]}！`);
+    pgT = setTimeout(() => {
+      if (mode !== 'play') return; quiz.lock = false;
+      if (quiz.n >= 6) { $('pg').classList.add('hide'); S.fanfare(); A.confetti(W / 2, H / 2, 24); A.say('よく できました！'); tip('🎉 よく できました！', 2400); quiz.cur = ['', '', '💮', '💮'];
+        pgT = setTimeout(() => mode === 'play' && finish('play'), 2800); }
+      else quizNext();
+    }, 2600);
+  } else { b.classList.add('ng'); S.oops(); setExpr('open', 'o', .8); if (!quiz.miss++) A.say('ちがうよ〜 もう いっかい！'); }
+}
 
 // ---------- もようがえ ----------
 // [id, えもじ, なまえ, おおきさ, かべに かざる？]
@@ -1362,11 +1631,15 @@ function drawMain() {
     return;
   }
   if (mode === 'dance') { drawDance(); return; }
+  if (mode === 'hanabi') { drawHanabi(1 / 60); return; }
+  if (mode === 'bday') { drawBday(1 / 60); return; }
+  if (mode === 'xmas') { drawXmas(1 / 60); return; }
   if (mode === 'room' || mode === 'eat' || mode === 'play' || mode === 'deco') {
     drawRoom(); drawFurn(false); drawBallAt(true); if (mode === 'room') drawFriendRoom(); shadow(p);
     drawPlush(ctx, L, p.x, p.y, p.s, plushPose());
     drawFurn(true);
     if (mode === 'play' && pgame === 'jk') drawJk();
+    if (mode === 'play' && quiz && quiz.cur && (pgame === 'kana' || pgame === 'abc')) bubbleAt(quiz.cur[quiz.kind === 'kana' ? 2 : 3], false);
     if (mode === 'eat') {
       // よだれかけ
       const h = headXY();
