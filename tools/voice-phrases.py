@@ -105,6 +105,10 @@ for name in ('WALLS', 'FLOORS'):
     for t in re.findall(r"\['\w+', '([^']+)', '#", re.search(rf"const {name} = \[(.*?)\];", nui, re.S).group(1)):
         add(t)
 add('を もらったよ！')
+for t in re.findall(r"\['[^']+', '([^']+)'\]", re.search(r"const FOODS = \[(.*?)\];", nui, re.S).group(1)):
+    add(t)
+add('が たべたいな！')
+add('こんどは')
 for n in range(1, 49):
     add(f'シールが {n}まい あるよ！')
 

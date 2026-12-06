@@ -34,8 +34,13 @@ def main():
         (tmp / f"{it['id']}.wav").write_bytes(post('/synthesis', {'speaker': SPEAKER}, q))
         if k % 20 == 0:
             print(f'{k}/{len(todo)}', flush=True)
-    subprocess.run(['powershell', '-ExecutionPolicy', 'Bypass', '-File', str(ROOT / 'tools' / 'wav2mp3.ps1'),
-                    '-In', str(tmp), '-Out', str(VOICE)], check=True)
+    if sys.platform == 'win32':
+        subprocess.run(['powershell', '-ExecutionPolicy', 'Bypass', '-File', str(ROOT / 'tools' / 'wav2mp3.ps1'),
+                        '-In', str(tmp), '-Out', str(VOICE)], check=True)
+    else:  # Mac / Linux は ffmpeg で おなじ かたち（モノラル 22kHz 48kbps）に する
+        for w in tmp.glob('*.wav'):
+            subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(w), '-ac', '1', '-ar', '22050', '-b:a', '48k',
+                            str(VOICE / (w.stem + '.mp3'))], check=True)
     for f in tmp.glob('*.wav'):
         f.unlink()
     tmp.rmdir()
