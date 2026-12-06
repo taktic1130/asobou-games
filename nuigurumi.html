@@ -799,8 +799,8 @@ cv.addEventListener('pointerdown', e => {
   }
   if (mode === 'bath') { rub(x, y); return; }
   if (mode === 'sleep') {
-    if (step === 'light') { const l = lamp(); if (Math.hypot(x - l.x, y - l.y) < l.r * 1.8) { step = 'night'; stepT = 0; S.tick(); A.say('おやすみなさい'); tip('🎵 きらきら ひかる…'); kirakira(); } else S.tap(); }
-    else if (step === 'night') { A.tone(110, .15, 'sine', .06); A.fx(x, y, A.pick(['💤', '⭐', '🌙'])); }
+    if (step === 'light') { const l = lamp(); if (Math.hypot(x - l.x, y - l.y) < l.r * 1.8) { step = 'night'; stepT = 0; S.tick(); A.say(['おやすみなさい', 'とんとん して あげてね']); tip('🎵 とんとん すると はやく ねむれるよ'); tapBoost = 0; kirakira(); } else S.tap(); }
+    else if (step === 'night') { A.tone(110, .15, 'sine', .06); A.fx(x, y, A.pick(['💤', '⭐', '🌙'])); tapBoost += .05; barPulse = 1; sq = .05; }
     return;
   }
 });
@@ -848,7 +848,7 @@ function rub(x, y) {
 let lullT = null, rubLast = null;
 // きらきらぼし（オルゴールの おと）。 さいごまで ながれたら あさに なる
 // きらきらぼし（オルゴール）: AudioContext の じかんで ならべて ずれない ように
-let song = null;
+let song = null, tapBoost = 0, barPulse = 0;
 const KIRA = 'C C G G A A G2 F F E E D D C2 G G F F E E D2 G G F F E E D2 C C G G A A G2 F F E E D D C2'.split(' ');
 const NOTE = { C: 523.25, D: 587.33, E: 659.26, F: 698.46, G: 783.99, A: 880 };
 // 2はくごとの コード（ルート, 3ど, 5ど）
@@ -1306,11 +1306,11 @@ function drawMain() {
       for (let i = 0; i < 12; i++) emo('✨', (i * 137 % 100) / 100 * W, (i * 61 % 45) / 100 * H + H * .04, s * (.2 + .12 * Math.sin(time * 2 + i))); ctx.globalAlpha = 1;
     }
     if (step === 'night') {
-      prog = songProg();
+      prog = Math.min(1, songProg() + tapBoost); barPulse *= .9;
       if (Math.random() < .03) hearts.push({ x: p.x + s * .6, y: p.y - s * 2.6, t: 0 });
       const bw = W * .3; ctx.fillStyle = 'rgba(255,255,255,.4)'; rrect(W / 2 - bw / 2, H * .9, bw, U * 2.4, U * 1.2); ctx.fill();
-      ctx.fillStyle = '#ffe066'; rrect(W / 2 - bw / 2, H * .9, bw * prog, U * 2.4, U * 1.2); ctx.fill();
-      if (prog >= 1) { step = 'morning'; clearTimeout(lullT); song = null; S.chime(); setExpr('happy', 'open', 2, true); hop(); A.say('おはよう！ よく ねたよ！'); tip('☀️ おはよう！', 1800);
+      ctx.fillStyle = barPulse > .2 ? '#fff3a0' : '#ffe066'; const bh = U * 2.4 * (1 + barPulse * .5); rrect(W / 2 - bw / 2, H * .9 + U * 1.2 - bh / 2, bw * prog, bh, bh / 2); ctx.fill();
+      if (prog >= 1) { step = 'morning'; if (song && song.a.currentTime < song.end - .5) stopSong(); clearTimeout(lullT); song = null; S.chime(); setExpr('happy', 'open', 2, true); hop(); A.say('おはよう！ よく ねたよ！'); tip('☀️ おはよう！', 1800);
         setTimeout(() => mode === 'sleep' && finish('sleep'), 2000); }
     }
     for (const h of hearts) { h.t += 1 / 60; ctx.globalAlpha = Math.max(0, 1 - h.t / 2); emo('💤', h.x + h.t * s * .4, h.y - h.t * s * .8, s * (.35 + h.t * .2)); }
