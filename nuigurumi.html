@@ -18,7 +18,9 @@
   .round { position: fixed; top: 14px; width: 72px; height: 72px; font-size: 36px; border-radius: 50%; padding: 0;
     background: #ff7eb6; border: 6px solid #fff; box-shadow: 0 6px 0 rgba(0,0,0,.12); z-index: 6; }
   #home { left: 14px; }
-  #back { left: 14px; background: #7fd0ff; display: none; }
+  #back { left: 14px; background: #4fb8f0; display: none; width: auto; padding: 0 22px 0 16px; border-radius: 40px; font-size: 26px; font-weight: bold; color: #fff;
+    white-space: nowrap; text-shadow: 0 2px 0 rgba(0,0,0,.15); }
+  #back:active { transform: scale(.92); }
   #remake { right: 14px; background: #ffe066; display: none; }
   .hide { display: none !important; }
 
@@ -165,7 +167,7 @@
     #pg { left: 3vw; right: 3vw; top: 54vh; bottom: 2vh; align-content: stretch; } #pg.mem { grid-template-rows: repeat(2, 1fr); } #pg.cnt { grid-template-rows: repeat(4, 1fr); }
     #pg button, #pg.mem button { aspect-ratio: auto; } #pg.quiz { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); } #bignum { left: 82vw; top: 14vh; }
     #pmenu button { width: 38vw; max-width: 22vh; }
-    #dancebtn { right: auto; left: 100px; top: 100px; }
+    #dancebtn { right: auto; left: 100px; top: 100px; } #tip { top: 100px; } #back { font-size: 22px; }
     #decodone { bottom: calc(27.6vh + 14px); }
     #tray { flex-direction: column; height: 26vh; } #ttabs { flex-direction: row; } #ttabs button { width: auto; flex-direction: row; gap: 1vw; }
   }
@@ -174,7 +176,7 @@
 <body>
 <canvas id="c"></canvas>
 <button class="round" id="home" onclick="location.href='index.html'">🏠</button>
-<button class="round" id="back">↩️</button>
+<button class="round" id="back">↩️ おせわに もどる</button>
 <button class="round" id="remake">🧵</button>
 <button class="round" id="deco">🛋️</button>
 <div id="pmenu" class="hide"></div>
@@ -597,7 +599,9 @@ $('deco').addEventListener('pointerdown', e => { e.stopPropagation(); goDeco(); 
 function goMake() {
   mode = 'make'; tip(''); $('want').classList.remove('on');
   $('maker').classList.remove('hide'); $('acts').classList.add('hide');
-  $('home').style.display = ''; $('back').style.display = 'none'; $('remake').style.display = 'none'; $('deco').style.display = 'none'; $('tray').classList.add('hide');
+  const had = !!localStorage.getItem('asobou.nui');
+  $('home').style.display = had ? 'none' : ''; $('back').style.display = had ? 'block' : 'none'; $('remake').style.display = 'none'; $('deco').style.display = 'none'; $('tray').classList.add('hide');
+  hidePG(); $('dancebtn').classList.add('hide'); $('dmoves').classList.add('hide'); stopSong();
   buildTabs(); buildOpts(); S.tap(); A.say('どんな ぬいぐるみに しようかな？');
 }
 
@@ -1104,6 +1108,7 @@ function drawFriendAt(x, y, s, pose, rot, sx) {
 function friendMenu() {
   if (!fr) return;
   fr.stay = 0; $('dancebtn').classList.add('hide'); $('acts').classList.add('hide'); $('want').classList.remove('on');
+  $('home').style.display = 'none'; $('remake').style.display = 'none'; $('deco').style.display = 'none'; $('back').style.display = 'block';
   menu([['dance', '💃', 'ダンス', '#ff9f43'], ['hanabi', '🎆', 'はなび', '#5b5fd6'], ['bday', '🎂', 'たんじょうびかい', '#ff6f91'], ['xmas', '🎄', 'クリスマス', '#3fae6a']], k => {
     if (k === 'dance') startDance(); else startParty(k);
   });
