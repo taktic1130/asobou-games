@@ -120,8 +120,9 @@ function drawPlush(c, L, x, y, s, st = {}) {
   const sq = st.sq || 0, t = st.t || 0;
   c.save(); c.translate(x, y); c.scale(1 + sq, 1 - sq); c.lineJoin = 'round'; c.lineCap = 'round';
   const lw = s * .055;
-  const E = (ex, ey, rx, ry, rot, fill, stroke) => { c.beginPath(); c.ellipse(ex, ey, rx, ry, rot, 0, Math.PI * 2); c.fillStyle = fill; c.fill();
-    if (stroke) { c.lineWidth = lw; c.strokeStyle = stroke; c.stroke(); } };
+  const E = (ex, ey, rx, ry, rot, fill, stroke) => { c.beginPath(); c.ellipse(ex, ey, rx, ry, rot, 0, Math.PI * 2);
+    soft(c, fill, stroke, lw, ex, ey, Math.max(rx, ry) > s * .12 ? Math.max(rx, ry) : 0); };
+  const seam = f => stitch(c, lw, ol, f);
   const hy = -s * 2.02, up = st.arms === 'up';
   // マント（うしろ）
   if (L.clothes === 'cape') { c.beginPath(); c.moveTo(-s * .45, -s * 1.45); c.quadraticCurveTo(-s * 1.15, -s * .3, -s * .95, -s * .05);
@@ -129,13 +130,29 @@ function drawPlush(c, L, x, y, s, st = {}) {
     c.fillStyle = L.ccolor; c.fill(); c.lineWidth = lw; c.strokeStyle = shade(L.ccolor === '#ffffff' ? '#cccccc' : L.ccolor, -.3); c.stroke(); }
   // からだ
   E(0, -s * .78, s * .78, s * .74, 0, base, olB);
-  if (!panda) E(0, -s * .7, s * .46, s * .42, 0, lt);
-  // ふく
+  if (!panda) { E(0, -s * .7, s * .46, s * .42, 0, lt); seam(() => c.ellipse(0, -s * .7, s * .41, s * .37, 0, 0, Math.PI * 2)); }
+  // ふく（ぬのの かげと もようを かさねる）
   drawClothes(c, L, s, lw);
+  if (L.clothes !== 'none' && L.clothes !== 'cape') {
+    c.save(); c.beginPath(); c.ellipse(0, -s * .78, s * .78, s * .74, 0, 0, Math.PI * 2);
+    if (L.clothes === 'dress') { c.moveTo(-s * .42, -s * 1.46); c.lineTo(s * .42, -s * 1.46); c.lineTo(s * .98, -s * .26); c.quadraticCurveTo(0, -s * .1, -s * .98, -s * .26); c.closePath(); }
+    c.clip();
+    const g = c.createRadialGradient(-s * .25, -s * 1.15, s * .05, 0, -s * .75, s * 1.05);
+    g.addColorStop(0, 'rgba(255,255,255,.28)'); g.addColorStop(.55, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(60,20,40,.16)');
+    c.fillStyle = g; c.fillRect(-s * 1.1, -s * 1.6, s * 2.2, s * 1.6);
+    c.globalAlpha = .6; c.fillStyle = felt(c); c.fillRect(-s * 1.1, -s * 1.6, s * 2.2, s * 1.6); c.restore();
+  }
   // うで
-  for (const d of [-1, 1]) up ? E(d * s * .78, -s * 1.38, s * .26, s * .4, d * 2.5, patch, ol) : E(d * s * .76, -s * .96, s * .26, s * .4, d * .55, patch, ol);
+  // かたから ななめ そとむきに のばす（ばんざいの ときは うえ）
+  const ARM = s * .3, pad = panda ? shade(col, .45) : lt;
+  for (const d of [-1, 1]) {
+    const r = up ? -d * (Math.PI - 1.05) : -d * .5, dx = -Math.sin(r), dy = Math.cos(r), sx = d * s * .6, sy = -s * 1.06;
+    E(sx + dx * ARM * .78, sy + dy * ARM * .78, s * .19, ARM, r, patch, ol);
+    E(sx + dx * ARM * 1.4, sy + dy * ARM * 1.4, s * .11, s * .085, r, pad);
+  }
   if (L.clothes === 'shirt' || L.clothes === 'stripe' || L.clothes === 'dress') for (const d of [-1, 1]) {
-    c.beginPath(); c.arc(d * s * .62, -s * 1.2, s * .24, 0, Math.PI * 2); c.fillStyle = L.ccolor; c.fill(); c.lineWidth = lw * .8; c.strokeStyle = cOl(L.ccolor); c.stroke(); }
+    const sx = d * s * .6, sy = -s * 1.04;
+    c.beginPath(); c.arc(sx, sy, s * .2, 0, Math.PI * 2); soft(c, L.ccolor, cOl(L.ccolor), lw * .9, sx, sy, s * .2); }
   // あし
   for (const d of [-1, 1]) { E(d * s * .42, -s * .14, s * .32, s * .21, 0, patch, ol); E(d * s * .42, -s * .12, s * .15, s * .1, 0, panda ? shade(col, .45) : lt); }
   // みみ
@@ -145,13 +162,16 @@ function drawPlush(c, L, x, y, s, st = {}) {
   if (ear === 'cat') for (const d of [-1, 1]) { tri(c, d * s * .92, hy - s * .3, d * s * .78, hy - s * 1.05, d * s * .22, hy - s * .84, patch, ol, lw);
     tri(c, d * s * .78, hy - s * .42, d * s * .7, hy - s * .86, d * s * .38, hy - s * .74, '#ffc2d6'); }
   if (ear === 'pig') for (const d of [-1, 1]) tri(c, d * s * .82, hy - s * .5, d * s * .78, hy - s * 1.0, d * s * .3, hy - s * .82, shade(col, -.06), ol, lw);
+  // くびの かげ
+  c.save(); c.globalAlpha = .18; c.fillStyle = ol; c.beginPath(); c.ellipse(0, hy + s * .86, s * .62, s * .16, 0, 0, Math.PI * 2); c.fill(); c.restore();
   // あたま
   E(0, hy, s, s * .92, 0, base, olB);
+  seam(() => { c.moveTo(0, hy - s * .88); c.quadraticCurveTo(s * .04, hy - s * .5, 0, hy - s * .22); });
   if (ear === 'dog') for (const d of [-1, 1]) E(d * s * .9, hy + s * .02, s * .26, s * .56, -d * .35, shade(col, -.18), ol);
   // かお
   const fy = hy + s * .04;
   if (panda) for (const d of [-1, 1]) E(d * s * .37, fy, s * .21, s * .27, -d * .5, patch);
-  if (ear === 'bear' || ear === 'dog' || ear === 'panda') E(0, hy + s * .34, s * .36, s * .26, 0, panda ? '#ffffff' : lt);
+  if (ear === 'bear' || ear === 'dog' || ear === 'panda') { E(0, hy + s * .34, s * .36, s * .26, 0, panda ? '#ffffff' : lt); seam(() => c.ellipse(0, hy + s * .34, s * .31, s * .21, 0, 0, Math.PI * 2)); }
   if (ear === 'rabbit') E(0, hy + s * .35, s * .26, s * .19, 0, lt);
   for (const d of [-1, 1]) E(d * s * .62, hy + s * .3, s * .14, s * .08, 0, 'rgba(255,110,150,.4)');
   drawEyes(c, s, fy, st.eyes || 'open', panda);
@@ -165,10 +185,41 @@ function drawPlush(c, L, x, y, s, st = {}) {
   drawAcc(c, L, s, hy, lw);
   c.restore();
 }
+// ---------- ふわふわに みせる ----------
+function rgbOf(c) {
+  if (c[0] === '#') return hex2(c);
+  const m = /^rgb\((\d+),(\d+),(\d+)\)$/.exec(c.replace(/\s/g, '')); return m ? [+m[1], +m[2], +m[3]] : null;
+}
+const tone3 = (v, t) => 'rgb(' + v.map(x => Math.round(t > 0 ? x + (255 - x) * t : x * (1 + t))).join(',') + ')';
+// けばだった ぬのの もよう（キャンバスごとに 1こ つくる）
+const FELT = document.createElement('canvas'); FELT.width = FELT.height = 72;
+(() => { const f = FELT.getContext('2d');
+  for (let i = 0; i < 900; i++) { const lt = Math.random() < .5; f.fillStyle = lt ? 'rgba(255,255,255,.22)' : 'rgba(60,30,40,.13)';
+    const x = Math.random() * 72, y = Math.random() * 72, a = Math.random() * Math.PI, l = 1 + Math.random() * 2.2;
+    f.save(); f.translate(x, y); f.rotate(a); f.fillRect(-l / 2, -.4, l, .8); f.restore(); } })();
+const feltCache = new WeakMap();
+function felt(c) { let p = feltCache.get(c); if (!p) { p = c.createPattern(FELT, 'repeat'); feltCache.set(c, p); } return p; }
+// いまの パスを、 かげ・ぬのの もよう・ふわふわの ふちで ぬる
+function soft(c, fill, stroke, lw, cx, cy, r) {
+  const v = rgbOf(fill);
+  if (v && r) {
+    const g = c.createRadialGradient(cx - r * .32, cy - r * .42, r * .04, cx, cy, r * 1.12);
+    g.addColorStop(0, tone3(v, .3)); g.addColorStop(.5, fill); g.addColorStop(1, tone3(v, -.16));
+    c.fillStyle = g; c.fill();
+    c.save(); c.globalAlpha = .8; c.fillStyle = felt(c); c.fill(); c.restore();
+  } else { c.fillStyle = fill; c.fill(); }
+  if (stroke) {
+    c.save(); c.lineWidth = lw * .8; c.strokeStyle = stroke; c.globalAlpha = .55; c.stroke();
+    if (v) { c.globalAlpha = 1; c.setLineDash([0.01, lw * .95]); c.lineWidth = lw * 1.05; c.strokeStyle = tone3(v, -.1); c.stroke(); }
+    c.restore();
+  }
+}
+function stitch(c, lw, col, f) { c.save(); c.setLineDash([lw * .7, lw * .6]); c.lineWidth = lw * .38; c.strokeStyle = col; c.globalAlpha = .55; c.beginPath(); f(); c.stroke(); c.restore(); }
 function cOl(cc) { return cc === '#ffffff' ? '#d6d0d6' : shade(cc, -.3); }
 function tri(c, x1, y1, x2, y2, x3, y3, fill, stroke, lw) {
-  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineTo(x3, y3); c.closePath(); c.fillStyle = fill; c.fill();
-  if (stroke) { c.lineWidth = lw; c.strokeStyle = stroke; c.stroke(); }
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineTo(x3, y3); c.closePath();
+  const cx = (x1 + x2 + x3) / 3, cy = (y1 + y2 + y3) / 3, r = Math.max(Math.hypot(x1 - cx, y1 - cy), Math.hypot(x2 - cx, y2 - cy), Math.hypot(x3 - cx, y3 - cy));
+  soft(c, fill, stroke, lw, cx, cy, stroke ? r : 0);
 }
 function drawEyes(c, s, fy, kind, panda) {
   c.fillStyle = '#2a2030'; c.strokeStyle = panda ? '#fff' : '#2a2030'; c.lineWidth = s * .07;
@@ -176,7 +227,8 @@ function drawEyes(c, s, fy, kind, panda) {
     const ex = d * s * .37;
     if (kind === 'open') {
       c.beginPath(); c.ellipse(ex, fy, s * .09, s * .12, 0, 0, Math.PI * 2); c.fillStyle = '#2a2030'; c.fill();
-      c.beginPath(); c.arc(ex + s * .03, fy - s * .04, s * .035, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill();
+      c.beginPath(); c.arc(ex + s * .03, fy - s * .045, s * .036, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill();
+      c.beginPath(); c.arc(ex - s * .035, fy + s * .045, s * .016, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.7)'; c.fill();
     } else if (kind === 'happy') { c.beginPath(); c.arc(ex, fy + s * .05, s * .1, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); }
     else { c.beginPath(); c.arc(ex, fy - s * .02, s * .1, Math.PI * .15, Math.PI * .85); c.stroke(); }
   }
@@ -191,9 +243,9 @@ function drawMouth(c, s, my, kind, t) {
   else { for (const d of [-1, 1]) { c.beginPath(); c.arc(d * s * .08, my, s * .08, Math.PI * .1, Math.PI * .9); c.stroke(); } }
 }
 function drawClothes(c, L, s, lw) {
-  const k = L.clothes, cc = L.ccolor, ol = cOl(cc);
+  const k = L.clothes, cc = L.ccolor;
   if (k === 'none' || k === 'cape') return;
-  c.save();
+  c.save(); const ol = cOl(cc).replace('rgb(', 'rgba(').replace(')', ',.6)');
   if (k === 'shirt' || k === 'stripe') {
     c.save(); c.beginPath(); c.ellipse(0, -s * .78, s * .78, s * .74, 0, 0, Math.PI * 2); c.clip();
     c.fillStyle = cc; c.fillRect(-s, -s * 1.6, s * 2, s * .95);
@@ -222,7 +274,7 @@ function heart(c, x, y, r, col) {
   c.bezierCurveTo(x - r * 1.4, y - r * .1, x - r * .6, y - r * 1.1, x, y - r * .35); c.bezierCurveTo(x + r * .6, y - r * 1.1, x + r * 1.4, y - r * .1, x, y + r * .9); c.fill();
 }
 function drawAcc(c, L, s, hy, lw) {
-  const k = L.acc, cc = L.ccolor, ol = cOl(cc);
+  const k = L.acc, cc = L.ccolor, ol = cOl(cc).replace('rgb(', 'rgba(').replace(')', ',.6)');
   if (k === 'ribbon') {
     const x = s * .55, y = hy - s * .72;
     for (const d of [-1, 1]) tri(c, x, y, x + d * s * .36, y - s * .22, x + d * s * .36, y + s * .22, cc, ol, lw);
@@ -255,10 +307,10 @@ function drawAcc(c, L, s, hy, lw) {
 // ---------- じょうたい ----------
 let mode = 'make', tab = 'animal', time = 0;
 // pose
-let jumpT = -1, sq = 0, exprUntil = 0, expr = { eyes: 'open', mouth: 'smile' }, blinkAt = 2, armsUp = 0;
+let jumpT = -1, sq = 0, wob = 0, exprUntil = 0, expr = { eyes: 'open', mouth: 'smile' }, blinkAt = 2, armsUp = 0;
 let parts = [], hearts = [];
 function setExpr(eyes, mouth, sec, arms) { expr = { eyes, mouth }; exprUntil = time + sec; if (arms) armsUp = time + sec; }
-function hop() { jumpT = 0; S.boing(); }
+function hop() { jumpT = 0; wob = 1; S.boing(); }
 
 // プラッシュの いち
 function spot() {
@@ -365,7 +417,7 @@ function meters() {
 function goRoom(fresh) {
   mode = 'room'; tip('');
   $('maker').classList.add('hide'); $('acts').classList.remove('hide');
-  $('home').style.display = ''; $('back').style.display = 'none'; $('remake').style.display = '';
+  $('home').style.display = ''; $('back').style.display = 'none'; $('remake').style.display = 'block';
   buildActs(); stepT = 0;
   if (fresh) { S.fanfare(); hop(); setExpr('happy', 'open', 1.2, true); A.say([NAMES[L.animal], 'よろしくね！']); lastWantSay = time + 4; }
 }
@@ -377,7 +429,7 @@ function tip(t, ms) {
 }
 function enter(m) {
   mode = m; $('acts').classList.add('hide'); $('want').classList.remove('on');
-  $('home').style.display = 'none'; $('back').style.display = ''; $('remake').style.display = 'none';
+  $('home').style.display = 'none'; $('back').style.display = 'block'; $('remake').style.display = 'none';
   step = ''; stepT = 0; prog = 0; cnt = 0; bubbles = []; drag = null;
 }
 function finish(k) {
@@ -534,7 +586,8 @@ function drawRoom() {
   // おもちゃ
   emo('🧸', W * .1, H * .6, Math.min(W, H) * .09); emo('🪀', W * .18, H * .64, Math.min(W, H) * .05);
 }
-function shadow(p) { ctx.fillStyle = 'rgba(120,60,90,.18)'; ctx.beginPath(); ctx.ellipse(p.x, spot().y + p.s * .02, p.s * 1.05, p.s * .2, 0, 0, 7); ctx.fill(); }
+function shadow(p) { const y = spot().y + p.s * .02, g = ctx.createRadialGradient(p.x, y, 0, p.x, y, p.s * 1.15);
+  g.addColorStop(0, 'rgba(120,60,90,.28)'); g.addColorStop(1, 'rgba(120,60,90,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(p.x, y, p.s * 1.15, p.s * .24, 0, 0, 7); ctx.fill(); }
 function plushPose() {
   if (time > exprUntil) {
     expr = { eyes: 'open', mouth: 'smile' };
@@ -543,7 +596,7 @@ function plushPose() {
   let eyes = expr.eyes;
   if (eyes === 'open' && (time % blinkAt) < .12) eyes = 'closed';
   if (mode === 'sleep' && step !== 'light' && step !== 'morning') eyes = 'closed';
-  return { eyes, mouth: mode === 'sleep' && step === 'night' ? 'o' : expr.mouth, arms: time < armsUp ? 'up' : 'down', sq, t: time };
+  return { eyes, mouth: mode === 'sleep' && step === 'night' ? 'o' : expr.mouth, arms: time < armsUp ? 'up' : 'down', sq: sq + Math.sin(time * 2.2) * .014 + Math.sin(time * 19) * wob * .06, t: time };
 }
 function drawMain() {
   const p = plushXY();
@@ -554,7 +607,7 @@ function drawMain() {
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(sp.x, sp.y, sp.s * 1.6, sp.s * .28, 0, 0, 7); ctx.fill();
     shadow(p); drawPlush(ctx, L, p.x, p.y, p.s, plushPose());
     ctx.fillStyle = '#e0457b'; ctx.font = `bold ${Math.min(sp.s * .42, 40)}px sans-serif`; ctx.textAlign = 'center';
-    ctx.fillText(NAMES[L.animal], sp.x, Math.max(sp.s * .5, sp.y - sp.s * (L.animal === 'rabbit' ? 4.0 : 3.4)));
+    ctx.fillText(NAMES[L.animal], sp.x, Math.max(sp.s * .5, sp.y - sp.s * (L.animal === 'rabbit' ? 4.0 : L.acc === 'hat' || L.acc === 'crown' ? 3.75 : 3.4)));
     return;
   }
   if (mode === 'room' || mode === 'eat' || mode === 'play') {
@@ -679,7 +732,8 @@ function loop(now) {
   let dt = Math.min(.05, (now - last) / 1000); last = now;
   if (A.stickerOpen) dt = 0;
   time += dt;
-  if (jumpT >= 0) { jumpT += dt / .5; if (jumpT >= 1) { jumpT = -1; sq = .1; } }
+  if (jumpT >= 0) { jumpT += dt / .5; if (jumpT >= 1) { jumpT = -1; sq = .12; wob = Math.max(wob, .8); } }
+  wob *= Math.pow(.04, dt);
   if (mode !== 'toilet') sq *= .85;
   if (time % blinkAt < dt) blinkAt = 3 + Math.random() * 2;
   for (const f of foods) if (f.gone > 0) { f.gone -= dt; if (f.gone <= 0) { f.home = true; f.ret = false; f.x = f.hx; f.y = f.hy + H * .2; f.ret = true; } }
