@@ -33,6 +33,7 @@
   #tabs button.on b { color: #fff; }
   #opts { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4vh 1vw; padding: 2vh .4vw; align-content: start; overflow: hidden; }
   #opts.c4 { grid-template-columns: repeat(4, 1fr); }
+  #opts.c4a { grid-template-columns: repeat(4, 1fr); gap: 1vh .7vw; } #opts.c4a button { aspect-ratio: 1.05; }
   #opts button { border: 5px solid #f3e6ee; border-radius: 24px; background: #fffafc; padding: 0; aspect-ratio: 1.15; display: flex; flex-direction: column;
     align-items: center; justify-content: center; position: relative; overflow: hidden; }
   #opts button canvas { width: 100%; flex: 1; min-height: 0; }
@@ -71,7 +72,7 @@
   @media (max-aspect-ratio: 1/1) {
     #maker { left: 2vw; right: 2vw; top: auto; bottom: 2vh; height: 52vh; width: auto; }
     #tabs button b { font-size: 1.5vh; }
-    #opts button { aspect-ratio: 1.6; } #opts.c4 button.sw { aspect-ratio: 1; width: 70%; justify-self: center; }
+    #opts button, #opts.c4a button { aspect-ratio: 1.6; } #opts.c4 button.sw { aspect-ratio: 1; width: 70%; justify-self: center; }
     #acts button { width: 17vw; } #acts { gap: 1.4vw; }
   }
 </style>
@@ -100,13 +101,17 @@ function hex2(c) { const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8)
 function shade(c, t) { const v = hex2(c); return 'rgb(' + v.map(x => Math.round(t > 0 ? x + (255 - x) * t : x * (1 + t))).join(',') + ')'; }
 
 // ---------- えらべる もの ----------
-const ANIMALS = [['bear', 'くま'], ['rabbit', 'うさぎ'], ['cat', 'ねこ'], ['dog', 'いぬ'], ['pig', 'ぶた'], ['panda', 'パンダ']];
-const NAMES = { bear: 'くまちゃん', rabbit: 'うさちゃん', cat: 'ねこちゃん', dog: 'わんちゃん', pig: 'ぶたちゃん', panda: 'パンダちゃん' };
-const BODY = ['#c58b5a', '#f0d2a6', '#ffb3c9', '#f6f2ee', '#ffd84d', '#8fd3ff', '#a9a6b4', '#c7a2ff', '#9be3a6', '#4a4458', '#ff9a6b', '#ff6f91'];
+const ANIMALS = [['bear', 'くま'], ['rabbit', 'うさぎ'], ['cat', 'ねこ'], ['dog', 'いぬ'], ['pig', 'ぶた'], ['panda', 'パンダ'],
+  ['shinkansen', 'しんかんせん'], ['firetruck', 'しょうぼうしゃ'], ['ambulance', 'きゅうきゅうしゃ'], ['heli', 'ヘリコプター']];
+const NAMES = { bear: 'くまちゃん', rabbit: 'うさちゃん', cat: 'ねこちゃん', dog: 'わんちゃん', pig: 'ぶたちゃん', panda: 'パンダちゃん',
+  shinkansen: 'しんかんせんくん', firetruck: 'しょうぼうしゃくん', ambulance: 'きゅうきゅうしゃくん', heli: 'ヘリコプターくん' };
+// のりものの ぬいぐるみ（えらんだ ときの さいしょの いろ / よこの まんなかの ずれ）
+const VEH = { shinkansen: { c: '#f6f2ee', off: .17 }, firetruck: { c: '#e8453c', off: -.05 }, ambulance: { c: '#f6f2ee', off: -.05 }, heli: { c: '#3f7fe0', off: -.5 } };
+const BODY = ['#c58b5a', '#f0d2a6', '#ffb3c9', '#f6f2ee', '#ffd84d', '#8fd3ff', '#a9a6b4', '#c7a2ff', '#9be3a6', '#4a4458', '#ff9a6b', '#ff6f91', '#e8453c', '#3f7fe0'];
 const CLOTHES = [['none', 'なし'], ['shirt', 'Tシャツ'], ['stripe', 'しましま'], ['dress', 'ワンピース'], ['overall', 'オーバーオール'], ['cape', 'マント']];
 const CCOL = ['#ff5e7e', '#ff9f43', '#ffd23f', '#4cd07d', '#3fa7ff', '#9b6bff', '#ff8fc4', '#2f3e7a', '#ffffff', '#8b5a3c', '#40c9c0', '#e8e04a'];
 const ACC = [['none', 'なし'], ['ribbon', 'リボン'], ['hat', 'ぼうし'], ['crown', 'かんむり'], ['flower', 'おはな'], ['glasses', 'めがね']];
-const TABS = [['animal', '🐻', 'どうぶつ'], ['color', '🎨', 'からだ'], ['clothes', '👕', 'ふく'], ['ccolor', '🖍️', 'ふくの いろ'], ['acc', '👑', 'かざり']];
+const TABS = [['animal', '🐻', 'しゅるい'], ['color', '🎨', 'からだ'], ['clothes', '👕', 'ふく'], ['ccolor', '🖍️', 'ふくの いろ'], ['acc', '👑', 'かざり']];
 
 let L = { animal: 'bear', color: '#c58b5a', clothes: 'shirt', ccolor: '#ff5e7e', acc: 'ribbon' };
 try { const s = JSON.parse(localStorage.getItem('asobou.nui') || 'null'); if (s && s.animal) L = Object.assign(L, s); } catch (e) {}
@@ -120,6 +125,7 @@ function drawPlush(c, L, x, y, s, st = {}) {
   const sq = st.sq || 0, t = st.t || 0;
   c.save(); c.translate(x, y); c.scale(1 + sq, 1 - sq); c.lineJoin = 'round'; c.lineCap = 'round';
   const lw = s * .055;
+  if (VEH[L.animal]) { drawVehicle(c, L, s, st, lw); c.restore(); return; }
   const E = (ex, ey, rx, ry, rot, fill, stroke) => { c.beginPath(); c.ellipse(ex, ey, rx, ry, rot, 0, Math.PI * 2);
     soft(c, fill, stroke, lw, ex, ey, Math.max(rx, ry) > s * .12 ? Math.max(rx, ry) : 0); };
   const seam = f => stitch(c, lw, ol, f);
@@ -213,6 +219,95 @@ function soft(c, fill, stroke, lw, cx, cy, r) {
     if (v) { c.globalAlpha = 1; c.setLineDash([0.01, lw * .95]); c.lineWidth = lw * 1.05; c.strokeStyle = tone3(v, -.1); c.stroke(); }
     c.restore();
   }
+}
+// ---------- のりものの ぬいぐるみ ----------
+function faceOf(L, s) {
+  switch (L.animal) {
+    case 'shinkansen': return { fx: .5 * s, fy: -1.12 * s, k: .72, top: -1.78 * s, ax: -.45 * s };
+    case 'firetruck': case 'ambulance': return { fx: .88 * s, fy: -1.0 * s, k: .62, top: -1.92 * s, ax: L.animal === 'ambulance' ? -.6 * s : .88 * s };
+    case 'heli': return { fx: .1 * s, fy: -1.1 * s, k: .72, top: -1.98 * s, ax: -.45 * s };
+  }
+  return { fx: 0, fy: -2.02 * s, k: 1, top: -2.94 * s, ax: 0 };
+}
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function drawVehicle(c, L, s, st, lw) {
+  const v = L.animal, col = L.color, ol = shade(col, -.38), t = st.t || 0;
+  const wheel = (x, r) => { c.beginPath(); c.arc(x, -r, r, 0, Math.PI * 2); soft(c, '#4a4458', '#2a2430', lw, x, -r, r);
+    c.beginPath(); c.arc(x, -r, r * .45, 0, Math.PI * 2); soft(c, '#d8d2dc', null, lw, x, -r, r * .45); };
+  const glass = '#cfeaff', dark = '#3d4a7a';
+  let body = new Path2D();
+  if (v === 'shinkansen') {
+    for (const x of [-1.05, -.55, .5, 1.05]) wheel(x * s, s * .2);
+    body.moveTo(-1.45 * s, -.36 * s); body.lineTo(-1.45 * s, -1.45 * s); body.quadraticCurveTo(-1.45 * s, -1.78 * s, -1.1 * s, -1.78 * s);
+    body.lineTo(.2 * s, -1.78 * s); body.bezierCurveTo(1.0 * s, -1.78 * s, 1.75 * s, -1.0 * s, 1.8 * s, -.58 * s); body.quadraticCurveTo(1.82 * s, -.36 * s, 1.55 * s, -.36 * s); body.closePath();
+    fillPath(c, body, col, ol, lw, .1 * s, -1.1 * s, 1.7 * s);
+    c.save(); c.clip(body); c.fillStyle = '#2f74e0'; c.fillRect(-1.6 * s, -.84 * s, 3.6 * s, .1 * s); c.restore();
+    c.beginPath(); c.moveTo(.62 * s, -1.66 * s); c.quadraticCurveTo(1.08 * s, -1.6 * s, 1.34 * s, -1.28 * s); c.lineTo(.66 * s, -1.28 * s); c.closePath(); c.fillStyle = dark; c.fill();
+    for (let i = 0; i < 3; i++) { rr(c, (-1.27 + i * .44) * s, -1.56 * s, .3 * s, .3 * s, .08 * s); c.fillStyle = glass; c.fill(); }
+  } else if (v === 'firetruck' || v === 'ambulance') {
+    wheel(-.95 * s, s * .3); wheel(.88 * s, s * .3);
+    if (v === 'firetruck') {
+      const box = new Path2D(); box.addPath(rp(-1.55 * s, -1.55 * s, 1.95 * s, 1.2 * s, .25 * s));
+      fillPath(c, box, col, ol, lw, -.6 * s, -.95 * s, 1.1 * s);
+      body.addPath(rp(.3 * s, -1.92 * s, 1.15 * s, 1.57 * s, .35 * s)); fillPath(c, body, col, ol, lw, .88 * s, -1.1 * s, .9 * s);
+      body.addPath(box);
+      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = lw * .5; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo((-1.3 + i * .42) * s, -1.4 * s); c.lineTo((-1.3 + i * .42) * s, -.75 * s); c.stroke(); }
+      // はしご
+      c.strokeStyle = '#b9b3c2'; c.lineWidth = lw * 1.1; c.beginPath(); c.moveTo(-1.45 * s, -1.66 * s); c.lineTo(.2 * s, -1.66 * s); c.moveTo(-1.45 * s, -1.8 * s); c.lineTo(.2 * s, -1.8 * s);
+      for (let i = 0; i < 7; i++) { c.moveTo((-1.4 + i * .26) * s, -1.66 * s); c.lineTo((-1.4 + i * .26) * s, -1.8 * s); } c.stroke();
+      c.fillStyle = '#ffffff'; c.fillRect(-1.55 * s, -.66 * s, 3.0 * s, .1 * s);
+    } else {
+      body.addPath(rp(-1.55 * s, -1.75 * s, 3.0 * s, 1.4 * s, .35 * s)); fillPath(c, body, col, ol, lw, -.1 * s, -1.05 * s, 1.6 * s);
+      c.fillStyle = '#e8453c'; c.fillRect(-1.55 * s, -.72 * s, 3.0 * s, .12 * s);
+      c.fillRect(-.72 * s, -1.48 * s, .14 * s, .46 * s); c.fillRect(-.88 * s, -1.32 * s, .46 * s, .14 * s);
+    }
+    rr(c, .5 * s, (v === 'firetruck' ? -1.8 : -1.62) * s, .78 * s, .42 * s, .14 * s); c.fillStyle = glass; c.fill();
+    // サイレン
+    const blink = Math.sin(t * 8) > 0;
+    c.beginPath(); c.arc((v === 'firetruck' ? .88 : .3) * s, (v === 'firetruck' ? -1.92 : -1.75) * s, .15 * s, Math.PI, 0); c.fillStyle = blink ? '#ff3b3b' : '#c22'; c.fill();
+    if (v === 'ambulance') { c.beginPath(); c.arc(.7 * s, -1.75 * s, .15 * s, Math.PI, 0); c.fillStyle = blink ? '#c22' : '#ff3b3b'; c.fill(); }
+  } else if (v === 'heli') {
+    const tail = new Path2D(); tail.moveTo(-.7 * s, -1.42 * s); tail.lineTo(-2.0 * s, -1.42 * s); tail.lineTo(-2.0 * s, -1.24 * s); tail.lineTo(-.7 * s, -1.0 * s); tail.closePath();
+    fillPath(c, tail, col, ol, lw, -1.3 * s, -1.25 * s, .8 * s);
+    c.beginPath(); c.moveTo(-1.85 * s, -1.42 * s); c.lineTo(-2.05 * s, -1.8 * s); c.lineTo(-1.95 * s, -1.42 * s); c.closePath(); soft(c, col, ol, lw, -1.95 * s, -1.6 * s, .2 * s);
+    c.save(); c.translate(-2.02 * s, -1.33 * s); c.rotate(t * 18); c.fillStyle = 'rgba(110,100,120,.7)'; c.fillRect(-.04 * s, -.3 * s, .08 * s, .6 * s); c.restore();
+    // あし
+    c.strokeStyle = '#6b6375'; c.lineWidth = lw * 1.6; c.beginPath(); c.moveTo(-.95 * s, -.1 * s); c.lineTo(.95 * s, -.1 * s); c.quadraticCurveTo(1.2 * s, -.1 * s, 1.2 * s, -.3 * s);
+    c.moveTo(-.5 * s, -.1 * s); c.lineTo(-.42 * s, -.5 * s); c.moveTo(.5 * s, -.1 * s); c.lineTo(.42 * s, -.5 * s); c.stroke();
+    body.ellipse(0, -1.2 * s, 1.05 * s, .8 * s, 0, 0, Math.PI * 2); fillPath(c, body, col, ol, lw, 0, -1.2 * s, 1.05 * s);
+    c.beginPath(); c.ellipse(.62 * s, -1.55 * s, .3 * s, .2 * s, -.3, 0, Math.PI * 2); c.fillStyle = glass; c.fill();
+    c.fillStyle = '#8a8296'; c.fillRect(-.06 * s, -2.2 * s, .12 * s, .25 * s);
+    c.beginPath(); c.ellipse(0, -2.2 * s, s * (.15 + 1.55 * Math.abs(Math.cos(t * 13))), s * .06, 0, 0, Math.PI * 2); c.fillStyle = 'rgba(110,100,120,.75)'; c.fill();
+  }
+  // ふく（おびの もよう）
+  if (L.clothes !== 'none') {
+    const cc = L.ccolor; c.save(); c.clip(body);
+    c.fillStyle = cc;
+    if (L.clothes === 'shirt' || L.clothes === 'cape') c.fillRect(-2.2 * s, -.62 * s, 4.4 * s, .16 * s);
+    else if (L.clothes === 'stripe') { c.fillRect(-2.2 * s, -.66 * s, 4.4 * s, .07 * s); c.fillRect(-2.2 * s, -.52 * s, 4.4 * s, .07 * s); }
+    else if (L.clothes === 'overall') c.fillRect(-2.2 * s, -.6 * s, 4.4 * s, .3 * s);
+    else for (const [dx, dy] of [[-1.2, -.6], [-.8, -1.25], [-.3, -.55], [-1.3, -1.1], [.2, -.5], [1.2, -.55], [-.6, -.95]]) { c.beginPath(); c.arc(dx * s, dy * s, .07 * s, 0, Math.PI * 2); c.fill(); }
+    c.globalAlpha = .5; c.fillStyle = felt(c); c.fillRect(-2.2 * s, -2 * s, 4.4 * s, 2 * s); c.restore();
+  }
+  // かお
+  const f = faceOf(L, s);
+  c.save(); c.translate(f.fx, f.fy); c.scale(f.k, f.k);
+  for (const d of [-1, 1]) { c.beginPath(); c.ellipse(d * s * .62, s * .3, s * .14, s * .08, 0, 0, Math.PI * 2); c.fillStyle = 'rgba(255,110,150,.45)'; c.fill(); }
+  drawEyes(c, s, 0, st.eyes || 'open', false);
+  drawMouth(c, s, s * .38, st.mouth || 'smile', t);
+  if (L.acc === 'glasses') drawAcc(c, L, s, -s * .04, lw);
+  c.restore();
+  if (L.acc !== 'none' && L.acc !== 'glasses') { c.save(); c.translate(f.ax, f.top); c.scale(.8, .8); drawAcc(c, Object.assign({}, L, { animal: 'bear' }), s, s * .92, lw); c.restore(); }
+}
+function rp(x, y, w, h, r) { const p = new Path2D(); p.moveTo(x + r, y); p.arcTo(x + w, y, x + w, y + h, r); p.arcTo(x + w, y + h, x, y + h, r); p.arcTo(x, y + h, x, y, r); p.arcTo(x, y, x + w, y, r); p.closePath(); return p; }
+// Path2D を soft と おなじ みためで ぬる
+function fillPath(c, path, fill, stroke, lw, cx, cy, r) {
+  const v = rgbOf(fill), g = c.createRadialGradient(cx - r * .32, cy - r * .42, r * .04, cx, cy, r * 1.12);
+  g.addColorStop(0, tone3(v, .3)); g.addColorStop(.5, fill); g.addColorStop(1, tone3(v, -.16));
+  c.fillStyle = g; c.fill(path);
+  c.save(); c.globalAlpha = .8; c.fillStyle = felt(c); c.fill(path); c.restore();
+  c.save(); c.lineWidth = lw * .8; c.strokeStyle = stroke; c.globalAlpha = .55; c.stroke(path);
+  c.globalAlpha = 1; c.setLineDash([0.01, lw * .95]); c.lineWidth = lw * 1.05; c.strokeStyle = tone3(v, -.1); c.stroke(path); c.restore();
 }
 function stitch(c, lw, col, f) { c.save(); c.setLineDash([lw * .7, lw * .6]); c.lineWidth = lw * .38; c.strokeStyle = col; c.globalAlpha = .55; c.beginPath(); f(); c.stroke(); c.restore(); }
 function cOl(cc) { return cc === '#ffffff' ? '#d6d0d6' : shade(cc, -.3); }
@@ -325,9 +420,13 @@ function spot() {
   return { x: W * .5, y: H * .7, s };
 }
 function plushXY() { const p = spot(); const j = jumpT >= 0 ? Math.sin(Math.PI * Math.min(1, jumpT)) * p.s * .55 : 0; return { x: p.x, y: p.y - j, s: p.s }; }
-function headXY() { const p = plushXY(); return { x: p.x, y: p.y - p.s * 2.02, s: p.s }; }
-function mouthXY() { const p = plushXY(); return { x: p.x, y: p.y - p.s * 2.02 + p.s * (L.animal === 'pig' ? .6 : .44) }; }
-function onPlush(x, y) { const p = plushXY(); return Math.hypot(x - p.x, (y - (p.y - p.s * 1.4)) * .8) < p.s * 1.35; }
+function headXY() { const p = plushXY(), f = faceOf(L, p.s); return { x: p.x + f.fx, y: p.y + f.fy, s: p.s * f.k }; }
+function mouthXY() { const p = plushXY(), f = faceOf(L, p.s); return { x: p.x + f.fx, y: p.y + f.fy + p.s * f.k * (VEH[L.animal] ? .42 : L.animal === 'pig' ? .6 : .44) }; }
+function onPlush(x, y) {
+  const p = plushXY();
+  if (VEH[L.animal]) { const o = VEH[L.animal].off * p.s; return Math.abs(x - p.x - o) < p.s * 1.9 && y < p.y + p.s * .1 && y > p.y - p.s * 2.3; }
+  return Math.hypot(x - p.x, (y - (p.y - p.s * 1.4)) * .8) < p.s * 1.35;
+}
 
 // ---------- つくる がめん ----------
 function buildTabs() {
@@ -341,7 +440,7 @@ function buildTabs() {
 function buildOpts() {
   const o = $('opts'); o.innerHTML = '';
   const isCol = tab === 'color' || tab === 'ccolor';
-  o.className = isCol ? 'c4' : '';
+  o.className = isCol ? 'c4' : tab === 'animal' ? 'c4a' : '';
   const list = tab === 'animal' ? ANIMALS : tab === 'clothes' ? CLOTHES : tab === 'acc' ? ACC : tab === 'color' ? BODY.map(c => [c]) : CCOL.map(c => [c]);
   for (const [v, name] of list) {
     const key = tab, b = document.createElement('button');
@@ -350,10 +449,10 @@ function buildOpts() {
     else {
       const cvs = document.createElement('canvas'); b.appendChild(cvs);
       const sp = document.createElement('span'); sp.textContent = name; b.appendChild(sp);
-      requestAnimationFrame(() => thumb(cvs, Object.assign({}, L, { [key]: v }), key));
+      requestAnimationFrame(() => thumb(cvs, Object.assign({}, L, { [key]: v }, key === 'animal' && VEH[v] ? { color: VEH[v].c } : key === 'animal' && VEH[L.animal] ? { color: '#c58b5a' } : {}), key));
     }
     b.addEventListener('pointerdown', e => {
-      e.stopPropagation(); L[key] = v; saveLook(); S.pop(); hop(); setExpr('happy', 'open', .6, true);
+      e.stopPropagation(); L[key] = v; if (key === 'animal' && VEH[v]) L.color = VEH[v].c; saveLook(); S.pop(); hop(); setExpr('happy', 'open', .6, true);
       const p = plushXY(); A.fx(p.x + (Math.random() - .5) * p.s * 2, p.y - p.s * 2.5);
       if (key === 'animal') A.say(name);
       buildOpts();
@@ -365,8 +464,9 @@ function thumb(cvs, look, key) {
   const r = cvs.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
   cvs.width = Math.max(10, r.width * d); cvs.height = Math.max(10, r.height * d);
   const c = cvs.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
-  const head = key === 'animal' || key === 'acc', w = r.width, h = r.height;
-  if (head) { const s = Math.min(w, h) * .3; drawPlush(c, look, w / 2, h * .62 + s * 2.02 - s * .1, s); }
+  const head = (key === 'animal' || key === 'acc') && !VEH[look.animal], w = r.width, h = r.height;
+  if (VEH[look.animal]) { const s = Math.min(w / 4.3, h / 2.8); drawPlush(c, look, w / 2 - VEH[look.animal].off * s, h * .93, s); }
+  else if (head) { const s = Math.min(w, h) * .3; drawPlush(c, look, w / 2, h * .62 + s * 2.02 - s * .1, s); }
   else { const s = Math.min(w * .26, h * .28); drawPlush(c, look, w / 2, h * .97 + s * .2, s); }
 }
 $('dice').addEventListener('pointerdown', e => {
@@ -587,7 +687,7 @@ function drawRoom() {
   emo('🧸', W * .1, H * .6, Math.min(W, H) * .09); emo('🪀', W * .18, H * .64, Math.min(W, H) * .05);
 }
 function shadow(p) { const y = spot().y + p.s * .02, g = ctx.createRadialGradient(p.x, y, 0, p.x, y, p.s * 1.15);
-  g.addColorStop(0, 'rgba(120,60,90,.28)'); g.addColorStop(1, 'rgba(120,60,90,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(p.x, y, p.s * 1.15, p.s * .24, 0, 0, 7); ctx.fill(); }
+  g.addColorStop(0, 'rgba(120,60,90,.28)'); g.addColorStop(1, 'rgba(120,60,90,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(p.x, y, p.s * (VEH[L.animal] ? 1.9 : 1.15), p.s * .24, 0, 0, 7); ctx.fill(); }
 function plushPose() {
   if (time > exprUntil) {
     expr = { eyes: 'open', mouth: 'smile' };
@@ -615,8 +715,9 @@ function drawMain() {
     drawPlush(ctx, L, p.x, p.y, p.s, plushPose());
     if (mode === 'eat') {
       // よだれかけ
-      const h = headXY(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(h.x, h.y + h.s * 1.02, h.s * .5, h.s * .34, 0, 0, Math.PI); ctx.fill();
-      ctx.strokeStyle = '#ff8fc4'; ctx.lineWidth = h.s * .06; ctx.stroke(); emo('🍓', h.x, h.y + h.s * 1.15, h.s * .3);
+      const h = headXY();
+      if (!VEH[L.animal]) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(h.x, h.y + h.s * 1.02, h.s * .5, h.s * .34, 0, 0, Math.PI); ctx.fill();
+        ctx.strokeStyle = '#ff8fc4'; ctx.lineWidth = h.s * .06; ctx.stroke(); emo('🍓', h.x, h.y + h.s * 1.15, h.s * .3); }
       // おぼん
       const fs = Math.min(W * .075, H * .1);
       ctx.fillStyle = '#fff'; rrect(W / 2 - foods.length * Math.min(W * .13, H * .17) / 2, H * .9 - fs * .75, foods.length * Math.min(W * .13, H * .17), fs * 1.5, fs * .5); ctx.fill();

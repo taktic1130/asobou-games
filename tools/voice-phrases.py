@@ -94,9 +94,9 @@ add('あたらしい いろ！')
 nui = src('nuigurumi.html')
 for t in re.findall(r"want: '([^']+)'", nui):
     add(t)
-for t in re.findall(r"\['\w+', '([^']+)'\]", re.search(r"const ANIMALS = \[(.*?)\];", nui).group(1)):
+for t in re.findall(r"\['\w+', '([^']+)'\]", re.search(r"const ANIMALS = \[(.*?)\];", nui, re.S).group(1)):
     add(t)
-for t in re.findall(r"\w+: '([^']+)'", re.search(r"const NAMES = \{(.*?)\};", nui).group(1)):
+for t in re.findall(r"\w+: '([^']+)'", re.search(r"const NAMES = \{(.*?)\};", nui, re.S).group(1)):
     add(t)
 add('よろしくね！')
 for n in range(1, 49):
