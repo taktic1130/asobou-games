@@ -45,7 +45,7 @@ for f in sorted(ROOT.glob('*.html')) + [ROOT / 'common.js']:
     for line in s.splitlines():
         if 'say(' in line or 'Say(' in line or "say: '" in line:
             for t in strs(line):
-                if t and not t[0] in ' 、' and not t.endswith(' ') and JP.search(t)                         and not any(ord(ch) > 0xFFFF for ch in t) and not t.startswith('りょう'):
+                if t and not t[0] in ' 、' and not t.endswith(' ') and JP.search(t)                         and not any(ord(ch) > 0xFFFF for ch in t) and not t.startswith('りょう') and (JP.match(t[0]) or t[0].isdigit()):
                     add(t)
 
 common = src('common.js')
@@ -91,6 +91,14 @@ for line in iro.splitlines():
         for t in items:
             add(t)
 add('あたらしい いろ！')
+nui = src('nuigurumi.html')
+for t in re.findall(r"want: '([^']+)'", nui):
+    add(t)
+for t in re.findall(r"\['\w+', '([^']+)'\]", re.search(r"const ANIMALS = \[(.*?)\];", nui).group(1)):
+    add(t)
+for t in re.findall(r"\w+: '([^']+)'", re.search(r"const NAMES = \{(.*?)\};", nui).group(1)):
+    add(t)
+add('よろしくね！')
 for n in range(1, 49):
     add(f'シールが {n}まい あるよ！')
 
