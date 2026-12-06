@@ -80,6 +80,11 @@ for t in const_list(cake, 'NUM'):
 m = re.search(r"const msgs = \[(.*?)\];", cake)
 for t in strs(m.group(1)):
     add(t)
+iro = src('iromaze.html')
+for t in re.findall(r"(?:intro|hint): '([^']+)'", iro):
+    add(t)
+for k, n in re.findall(r"(\w+): '([^']+)'", re.search(r"const NAMES = \{(.*?)\};", iro, re.S).group(1)):
+    add(f'{n}に なった！' if len(k) > 1 else f'{n}も いれて みよう')
 for n in range(1, 49):
     add(f'シールが {n}まい あるよ！')
 
