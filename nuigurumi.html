@@ -615,8 +615,8 @@ cv.addEventListener('pointerdown', e => {
   }
   if (mode === 'bath') { rub(x, y); return; }
   if (mode === 'sleep') {
-    if (step === 'light') { const l = lamp(); if (Math.hypot(x - l.x, y - l.y) < l.r * 1.8) { step = 'night'; stepT = 0; S.tick(); A.say('おやすみなさい'); tip('🤲 とんとん して あげてね'); lullaby(); } else S.tap(); }
-    else if (step === 'night') { prog = Math.min(1, prog + .1); A.tone(220, .15, 'sine', .12); A.fx(x, y, '💤'); }
+    if (step === 'light') { const l = lamp(); if (Math.hypot(x - l.x, y - l.y) < l.r * 1.8) { step = 'night'; stepT = 0; stepStart = time; S.tick(); A.say('おやすみなさい'); tip('🤲 とんとん して あげてね'); songOn = false; } else S.tap(); }
+    else if (step === 'night') { A.tone(160, .12, 'sine', .07); A.fx(x, y, '💤'); if (!songOn) { songOn = true; tip('🎵 きらきら ひかる…'); kirakira(); } }
     return;
   }
 });
@@ -655,10 +655,25 @@ function rub(x, y) {
   }
 }
 let lullT = null, rubLast = null;
-function lullaby() {
-  const notes = [523, 440, 392, 440, 523, 523, 440, 392, 349, 392, 440, 392];
+// きらきらぼし（オルゴールの おと）。 さいごまで ながれたら あさに なる
+let songOn = false, stepStart = 0;
+const KIRA = 'C C G G A A G2 F F E E D D C2 G G F F E E D2 G G F F E E D2 C C G G A A G2 F F E E D D C2'.split(' ');
+const NOTE = { C: 523, D: 587, E: 659, F: 698, G: 784, A: 880 };
+const BASS = [262, 349, 262, 392, 262, 392, 262, 392, 262, 349, 262, 392, 262, 349, 262, 196, 262, 349, 262, 392, 262, 349, 262, 196];
+function kirakira() {
   clearTimeout(lullT);
-  const play = i => { if (mode !== 'sleep' || step !== 'night') return; A.tone(notes[i % notes.length], .6, 'sine', .07); lullT = setTimeout(() => play(i + 1), 520); };
+  const beat = .45, total = KIRA.reduce((a, n) => a + (n[1] ? 2 : 1), 0);
+  let pos = 0;
+  const play = i => {
+    if (mode !== 'sleep' || step !== 'night') return;
+    if (i >= KIRA.length) { prog = 1; return; }
+    const n = KIRA[i], len = n[1] ? 2 : 1, f = NOTE[n[0]];
+    A.tone(f, beat * len * 1.5, 'sine', .13); A.tone(f * 2, beat * len * .8, 'triangle', .025);
+    if (pos % 2 === 0) A.tone(BASS[(pos / 2) % BASS.length] / 2, beat * 1.8, 'sine', .06);
+    pos += len; prog = Math.min(.99, pos / total);
+    if (i % 3 === 0) { const p = plushXY(); hearts.push({ x: p.x + p.s * .6, y: p.y - p.s * 2.6, t: 0 }); }
+    lullT = setTimeout(() => play(i + 1), beat * len * 1000);
+  };
   play(0);
 }
 
@@ -797,7 +812,7 @@ function drawMain() {
       for (let i = 0; i < 12; i++) emo('✨', (i * 137 % 100) / 100 * W, (i * 61 % 45) / 100 * H + H * .04, s * (.2 + .12 * Math.sin(time * 2 + i))); ctx.globalAlpha = 1;
     }
     if (step === 'night') {
-      prog = Math.min(1, prog + 1 / 60 * .1);
+      if (!songOn && time - stepStart > 8) { stepStart = time; A.say('とんとん して あげてね'); }
       if (Math.random() < .03) hearts.push({ x: p.x + s * .6, y: p.y - s * 2.6, t: 0 });
       const bw = W * .3; ctx.fillStyle = 'rgba(255,255,255,.4)'; rrect(W / 2 - bw / 2, H * .9, bw, U * 2.4, U * 1.2); ctx.fill();
       ctx.fillStyle = '#ffe066'; rrect(W / 2 - bw / 2, H * .9, bw * prog, U * 2.4, U * 1.2); ctx.fill();
