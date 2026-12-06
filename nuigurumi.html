@@ -70,6 +70,9 @@
   #tip.show { transform: translateX(-50%) scale(1); }
 
   /* もようがえ */
+  #decodone { position: fixed; right: 3vw; bottom: calc(23.6vh + 14px); z-index: 6; height: 72px; padding: 0 26px; border-radius: 40px; border: 6px solid #fff; background: #ff4f9a;
+    color: #fff; font-size: 28px; font-weight: bold; box-shadow: 0 6px 0 rgba(0,0,0,.12); animation: pulse 1.3s infinite; white-space: nowrap; }
+  #decodone:active { transform: scale(.92); }
   #deco { right: 100px; background: #9be7b4; display: none; }
   #deco.new::after { content: '!'; position: absolute; right: -8px; top: -8px; width: 28px; height: 28px; border-radius: 50%; background: #ff4f9a; color: #fff;
     font-size: 20px; font-weight: bold; line-height: 28px; border: 3px solid #fff; }
@@ -146,6 +149,7 @@
     #pg { left: 3vw; right: 3vw; top: 54vh; bottom: 2vh; align-content: stretch; } #pg.mem { grid-template-rows: repeat(2, 1fr); } #pg.cnt { grid-template-rows: repeat(4, 1fr); }
     #pg button, #pg.mem button { aspect-ratio: auto; } #bignum { left: 82vw; top: 14vh; }
     #pmenu button { width: 40vw; }
+    #decodone { bottom: calc(27.6vh + 14px); }
     #tray { flex-direction: column; height: 26vh; } #ttabs { flex-direction: row; } #ttabs button { width: auto; flex-direction: row; gap: 1vw; }
   }
 </style>
@@ -161,6 +165,7 @@
 <div id="bignum" class="hide"></div>
 <div id="jkb" class="hide"></div>
 <div id="jkscore" class="hide"></div>
+<button id="decodone" class="hide">🧸 おせわに もどる</button>
 <div id="tray" class="hide"><div id="ttabs"></div><div id="titems"></div></div>
 <div id="gift"><div id="gmsg">🎁 プレゼント！</div><div id="gbox">🎁</div>
   <div id="gitem"><div id="gshow"></div><div class="n" id="gname"></div><div class="bt"><button id="gput">🛋️ かざる</button><button id="gok">OK</button></div></div></div>
@@ -560,6 +565,7 @@ $('dice').addEventListener('pointerdown', e => {
 $('done').addEventListener('pointerdown', e => { e.stopPropagation(); saveLook(); goRoom(true); });
 $('remake').addEventListener('pointerdown', e => { e.stopPropagation(); goMake(); });
 $('back').addEventListener('pointerdown', e => { e.stopPropagation(); S.tap(); if (mode === 'deco') { saveRoom(); A.say('すてきな おへやに なったね！'); } goRoom(false); });
+$('decodone').addEventListener('pointerdown', e => { e.stopPropagation(); S.pop(); saveRoom(); A.say('すてきな おへやに なったね！'); goRoom(false); hop(); setExpr('happy', 'open', 1.2, true); });
 $('deco').addEventListener('pointerdown', e => { e.stopPropagation(); goDeco(); });
 
 function goMake() {
@@ -602,7 +608,7 @@ function goRoom(fresh) {
   mode = 'room'; tip('');
   $('maker').classList.add('hide'); $('acts').classList.remove('hide');
   $('home').style.display = ''; $('back').style.display = 'none'; $('remake').style.display = 'block'; $('deco').style.display = 'block';
-  $('tray').classList.add('hide'); fdrag = null; stopSong(); eparts = []; hidePG(); ball = null; pgame = null;
+  $('tray').classList.add('hide'); $('decodone').classList.add('hide'); fdrag = null; stopSong(); eparts = []; hidePG(); ball = null; pgame = null;
   buildActs(); stepT = 0;
   if (pendingGift !== null) { const a = pendingGift; pendingGift = null; setTimeout(() => gift(a), 900); }
   if (fresh) { S.fanfare(); hop(); setExpr('happy', 'open', 1.2, true); A.say([NAMES[L.animal], 'よろしくね！']); lastWantSay = time + 4; }
@@ -1097,7 +1103,7 @@ function swHTML(o, cls) { return `<div class="${cls}" style="background:${o.sw};
 function goDeco() {
   mode = 'deco'; S.pop(); $('acts').classList.add('hide'); $('want').classList.remove('on'); $('deco').classList.remove('new');
   $('home').style.display = 'none'; $('back').style.display = 'block'; $('remake').style.display = 'none'; $('deco').style.display = 'none';
-  $('tray').classList.remove('hide'); buildTray();
+  $('tray').classList.remove('hide'); $('decodone').classList.remove('hide'); buildTray();
   tip('🛋️ すきな ところに かざってね', 3000); A.say('もようがえ しよう！ すきな ところに かざってね');
 }
 function buildTray() {
