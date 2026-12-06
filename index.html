@@ -19,28 +19,30 @@
     color: #c2185b;
   }
   h1 { font-size: clamp(28px, min(5.5vw, 7vh), 60px); margin: 0 0 3vh; text-shadow: 3px 3px 0 #ffe066; letter-spacing: .1em; }
-  .grid { display: grid; grid-template-columns: repeat(3, auto); gap: clamp(10px, min(3vw, 3.5vh), 36px); justify-content: center; padding: 0 16px; }
-  @media (max-aspect-ratio: 1/1) { .grid { grid-template-columns: repeat(2, auto); } }
+  .grid { display: flex; flex-wrap: wrap; max-width: calc(4 * clamp(96px, min(19vw, 27vh), 240px) + 3 * clamp(10px, min(2.4vw, 3.5vh), 32px) + 32px);
+    gap: clamp(10px, min(2.4vw, 3.5vh), 32px); justify-content: center; padding: 0 16px; }
+  @media (max-aspect-ratio: 1/1) { .grid { max-width: calc(3 * clamp(96px, min(28vw, 19vh), 240px) + 2 * clamp(10px, min(2.4vw, 3.5vh), 32px) + 32px); } }
   a.card {
-    width: clamp(100px, min(23vw, 27vh), 260px); aspect-ratio: 1 / 0.95;
+    width: clamp(96px, min(19vw, 27vh), 240px); aspect-ratio: 1 / 0.95;
     border-radius: 36px; text-decoration: none; color: #fff;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-size: clamp(14px, min(2.8vw, 3vh), 32px); font-weight: bold; white-space: nowrap;
+    font-size: clamp(14px, min(2.4vw, 3vh), 30px); font-weight: bold; white-space: nowrap;
     box-shadow: 0 10px 0 rgba(0,0,0,.12); transition: transform .15s;
     border: 6px solid #fff;
   }
-  @media (max-aspect-ratio: 1/1) { a.card { width: clamp(100px, min(38vw, 20vh), 260px); font-size: clamp(14px, min(4.4vw, 2.6vh), 30px); } }
+  @media (max-aspect-ratio: 1/1) { a.card { width: clamp(96px, min(28vw, 19vh), 240px); font-size: clamp(14px, min(3.6vw, 2.4vh), 28px); } }
   a.card:active { transform: scale(.94) translateY(6px); }
-  a.card .ico { font-size: clamp(44px, min(9.5vw, 12vh), 120px); line-height: 1.1; }
+  a.card .ico { font-size: clamp(40px, min(8vw, 12vh), 110px); line-height: 1.1; }
   .pink { background: #ff7eb6; }
   .yellow { background: #ffc93c; color: #8a4b00; }
   .mix { background: linear-gradient(135deg, #ff7eb6, #ffc93c); }
   .mint { background: #6fcf97; }
   .sky { background: #6fb8ff; }
   .peach { background: #ff9f80; }
+  .paint { background: conic-gradient(from 200deg, #ff6b6b, #ffc93c, #6fcf97, #6fb8ff, #b48cff, #ff6b6b); text-shadow: 0 2px 0 rgba(0,0,0,.25); }
   .float { animation: bob 2.4s ease-in-out infinite; }
   .float:nth-child(2) { animation-delay: .3s; } .float:nth-child(3) { animation-delay: .6s; }
-  .float:nth-child(4) { animation-delay: .9s; } .float:nth-child(5) { animation-delay: 1.2s; } .float:nth-child(6) { animation-delay: 1.5s; }
+  .float:nth-child(4) { animation-delay: .9s; } .float:nth-child(5) { animation-delay: 1.2s; } .float:nth-child(6) { animation-delay: 1.5s; } .float:nth-child(7) { animation-delay: 1.8s; }
   @keyframes bob { 50% { transform: translateY(-10px); } }
   .corner { position: fixed; bottom: 16px; font-size: 20px; padding: 10px 18px; border-radius: 22px; border: none; background: #fff; color: #c2185b;
     box-shadow: 0 4px 0 rgba(0,0,0,.1); font-family: inherit; font-weight: bold; text-decoration: none; }
@@ -58,6 +60,7 @@
     <a class="card mint float" href="senro.html"><div class="ico">🛤️</div>せんろを かこう</a>
     <a class="card sky float" href="arai.html"><div class="ico">🧽</div>でんしゃ あらい</a>
     <a class="card peach float" href="cake.html"><div class="ico">🎂</div>ケーキやさん</a>
+    <a class="card paint float" href="iromaze.html"><div class="ico">🎨</div>いろ まぜまぜ</a>
   </div>
   <a class="corner" id="book" href="stickers.html">📒 シールちょう</a>
   <button class="corner" id="fs" onclick="document.documentElement.requestFullscreen && document.documentElement.requestFullscreen()">⛶ おおきく</button>
