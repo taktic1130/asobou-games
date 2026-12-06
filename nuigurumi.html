@@ -1063,7 +1063,7 @@ function countTap(b) {
 }
 
 // ---------- おともだち ----------
-let fr = null, nextVisit = 40, mainX = .5, spinT = -1;
+let fr = null, nextVisit = 8, mainX = .5, spinT = -1;
 function randLook() {
   const an = A.pick(ANIMALS.filter(a => !VEH[a[0]]))[0];
   return { animal: an, color: A.pick(BODY.slice(0, 12)), clothes: A.pick(CLOTHES)[0], ccolor: A.pick(CCOL), acc: A.pick(ACC)[0] };
@@ -1075,7 +1075,7 @@ function friendArrive() {
   if (mode === 'room') $('dancebtn').classList.remove('hide');
 }
 function friendLeave() {
-  if (!fr) return; fr.st = 'out'; fr.tx = 1.25; $('dancebtn').classList.add('hide'); nextVisit = time + 70 + Math.random() * 80;
+  if (!fr) return; fr.st = 'out'; fr.tx = 1.25; $('dancebtn').classList.add('hide'); nextVisit = time + 15 + Math.random() * 15;
 }
 function stepFriend(dt) {
   const target = mode === 'room' && fr && fr.st !== 'out' ? .4 : .5; mainX += (target - mainX) * Math.min(1, dt * 3);
