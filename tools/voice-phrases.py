@@ -99,6 +99,12 @@ for t in re.findall(r"\['\w+', '([^']+)'\]", re.search(r"const ANIMALS = \[(.*?)
 for t in re.findall(r"\w+: '([^']+)'", re.search(r"const NAMES = \{(.*?)\};", nui, re.S).group(1)):
     add(t)
 add('よろしくね！')
+for t in re.findall(r"\['\w+', '[^']+', '([^']+)', [\d.]+", re.search(r"const FURN = \[(.*?)\];", nui, re.S).group(1)):
+    add(t)
+for name in ('WALLS', 'FLOORS'):
+    for t in re.findall(r"\['\w+', '([^']+)', '#", re.search(rf"const {name} = \[(.*?)\];", nui, re.S).group(1)):
+        add(t)
+add('を もらったよ！')
 for n in range(1, 49):
     add(f'シールが {n}まい あるよ！')
 

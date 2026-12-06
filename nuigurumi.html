@@ -69,11 +69,49 @@
     transition: transform .3s cubic-bezier(.3,1.6,.6,1); pointer-events: none; border: 4px solid #ffd6e8; }
   #tip.show { transform: translateX(-50%) scale(1); }
 
+  /* もようがえ */
+  #deco { right: 100px; background: #9be7b4; display: none; }
+  #deco.new::after { content: '!'; position: absolute; right: -8px; top: -8px; width: 28px; height: 28px; border-radius: 50%; background: #ff4f9a; color: #fff;
+    font-size: 20px; font-weight: bold; line-height: 28px; border: 3px solid #fff; }
+  #tray { position: fixed; left: 2vw; right: 2vw; bottom: 1.6vh; height: 22vh; background: #fff; border-radius: 30px; border: 6px solid #c9f0d6;
+    box-shadow: 0 6px 0 rgba(0,0,0,.08); z-index: 4; display: flex; padding: 1vh 1vw; gap: 1vw; }
+  #ttabs { display: flex; flex-direction: column; gap: .8vh; }
+  #ttabs button { flex: 1; width: clamp(64px, 10vh, 96px); border: 4px solid #fff; border-radius: 18px; background: #eefaf2; font-size: clamp(22px, 3.6vh, 34px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; line-height: 1.1; }
+  #ttabs button b { font-size: clamp(10px, 1.6vh, 15px); color: #5a7a64; }
+  #ttabs button.on { background: #7fd89c; border-color: #4fc077; } #ttabs button.on b { color: #fff; }
+  #titems { flex: 1; display: flex; gap: 1vw; overflow-x: auto; overflow-y: hidden; align-items: center; touch-action: pan-x; padding: 0 .5vw; }
+  #titems button { flex: none; height: 92%; aspect-ratio: .9; border: 5px solid #eef3ef; border-radius: 22px; background: #fbfffc; padding: 0; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #titems button .e { font-size: clamp(32px, 7vh, 64px); line-height: 1.1; }
+  #titems button .n { font-size: clamp(10px, 1.7vh, 16px); font-weight: bold; color: #5a6b5e; white-space: nowrap; }
+  #titems button.on { border-color: #4fc077; box-shadow: 0 0 0 4px #ffe066; }
+  #titems button.on::after { content: '✔'; position: absolute; right: 4px; top: 2px; color: #4fc077; font-size: 20px; font-weight: bold; }
+  #titems button.lock { opacity: .45; filter: grayscale(1); }
+  #titems button:active { transform: scale(.92); }
+  #titems .sw { width: 70%; aspect-ratio: 1; border-radius: 16px; border: 3px solid rgba(0,0,0,.08); display: flex; align-items: center; justify-content: center;
+    font-size: clamp(20px, 3.4vh, 32px); }
+  #gift { position: fixed; inset: 0; background: rgba(60,30,50,.45); z-index: 8; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 2vh; }
+  #gift.show { display: flex; }
+  #gbox { font-size: min(30vh, 40vw); line-height: 1; animation: hop .8s ease-in-out infinite; cursor: pointer; }
+  #gift.open #gbox { animation: none; }
+  #gitem { display: none; background: #fff; border-radius: 40px; border: 8px solid #ffe066; padding: 3vh 5vw; text-align: center; animation: pop .5s cubic-bezier(.3,1.6,.5,1); }
+  #gift.open #gitem { display: block; } #gift.open #gbox { display: none; }
+  #gitem .e { font-size: min(22vh, 30vw); line-height: 1.15; }
+  #gitem .sw { width: min(22vh, 30vw); height: min(22vh, 30vw); border-radius: 30px; margin: 0 auto 1vh; display: flex; align-items: center; justify-content: center; font-size: min(10vh, 14vw); }
+  #gitem .n { font-size: clamp(24px, 4.6vh, 44px); font-weight: bold; color: #e0457b; }
+  #gitem .bt { display: flex; gap: 2vw; justify-content: center; margin-top: 2vh; }
+  #gitem .bt button { border-radius: 40px; border: 5px solid #fff; font-size: clamp(20px, 3.8vh, 36px); font-weight: bold; padding: 1vh 3vw; color: #fff; box-shadow: 0 5px 0 rgba(0,0,0,.12); }
+  #gput { background: #4fc077; } #gok { background: #ff7eb6; }
+  #gmsg { font-size: clamp(24px, 4.6vh, 44px); font-weight: bold; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.25); }
+  @keyframes pop { from { transform: scale(.2); } to { transform: scale(1); } }
+
   @media (max-aspect-ratio: 1/1) {
     #maker { left: 2vw; right: 2vw; top: auto; bottom: 2vh; height: 52vh; width: auto; }
     #tabs button b { font-size: 1.5vh; }
     #opts button, #opts.c4a button { aspect-ratio: 1.6; } #opts.c4 button.sw { aspect-ratio: 1; width: 70%; justify-self: center; }
     #acts button { width: 17vw; } #acts { gap: 1.4vw; }
+    #tray { flex-direction: column; height: 26vh; } #ttabs { flex-direction: row; } #ttabs button { width: auto; flex-direction: row; gap: 1vw; }
   }
 </style>
 </head>
@@ -82,6 +120,10 @@
 <button class="round" id="home" onclick="location.href='index.html'">🏠</button>
 <button class="round" id="back">↩️</button>
 <button class="round" id="remake">🧵</button>
+<button class="round" id="deco">🛋️</button>
+<div id="tray" class="hide"><div id="ttabs"></div><div id="titems"></div></div>
+<div id="gift"><div id="gmsg">🎁 プレゼント！</div><div id="gbox">🎁</div>
+  <div id="gitem"><div id="gshow"></div><div class="n" id="gname"></div><div class="bt"><button id="gput">🛋️ かざる</button><button id="gok">OK</button></div></div></div>
 <div id="maker">
   <div id="tabs"></div>
   <div id="opts"></div>
@@ -476,12 +518,13 @@ $('dice').addEventListener('pointerdown', e => {
 });
 $('done').addEventListener('pointerdown', e => { e.stopPropagation(); saveLook(); goRoom(true); });
 $('remake').addEventListener('pointerdown', e => { e.stopPropagation(); goMake(); });
-$('back').addEventListener('pointerdown', e => { e.stopPropagation(); S.tap(); goRoom(false); });
+$('back').addEventListener('pointerdown', e => { e.stopPropagation(); S.tap(); if (mode === 'deco') { saveRoom(); A.say('すてきな おへやに なったね！'); } goRoom(false); });
+$('deco').addEventListener('pointerdown', e => { e.stopPropagation(); goDeco(); });
 
 function goMake() {
   mode = 'make'; tip(''); $('want').classList.remove('on');
   $('maker').classList.remove('hide'); $('acts').classList.add('hide');
-  $('home').style.display = ''; $('back').style.display = 'none'; $('remake').style.display = 'none';
+  $('home').style.display = ''; $('back').style.display = 'none'; $('remake').style.display = 'none'; $('deco').style.display = 'none'; $('tray').classList.add('hide');
   buildTabs(); buildOpts(); S.tap(); A.say('どんな ぬいぐるみに しようかな？');
 }
 
@@ -517,8 +560,10 @@ function meters() {
 function goRoom(fresh) {
   mode = 'room'; tip('');
   $('maker').classList.add('hide'); $('acts').classList.remove('hide');
-  $('home').style.display = ''; $('back').style.display = 'none'; $('remake').style.display = 'block';
+  $('home').style.display = ''; $('back').style.display = 'none'; $('remake').style.display = 'block'; $('deco').style.display = 'block';
+  $('tray').classList.add('hide'); fdrag = null;
   buildActs(); stepT = 0;
+  if (pendingGift !== null) { const a = pendingGift; pendingGift = null; setTimeout(() => gift(a), 900); }
   if (fresh) { S.fanfare(); hop(); setExpr('happy', 'open', 1.2, true); A.say([NAMES[L.animal], 'よろしくね！']); lastWantSay = time + 4; }
 }
 let tipTimer;
@@ -529,7 +574,7 @@ function tip(t, ms) {
 }
 function enter(m) {
   mode = m; $('acts').classList.add('hide'); $('want').classList.remove('on');
-  $('home').style.display = 'none'; $('back').style.display = 'block'; $('remake').style.display = 'none';
+  $('home').style.display = 'none'; $('back').style.display = 'block'; $('remake').style.display = 'none'; $('deco').style.display = 'none';
   step = ''; stepT = 0; prog = 0; cnt = 0; bubbles = []; drag = null;
 }
 function finish(k) {
@@ -545,7 +590,7 @@ function finish(k) {
   for (let i = 0; i < 6; i++) setTimeout(() => { const p = plushXY(); A.fx(p.x + (Math.random() - .5) * p.s * 2.4, p.y - p.s * (1 + Math.random() * 2), '💖'); }, i * 90);
   if (wasWanted) A.say('ありがとう！ だいすき！');
   lastWantSay = time + 6;
-  if (cares % 3 === 0) setTimeout(() => A.award(), 1200);
+  const aw = cares % 3 === 0; setTimeout(() => gift(aw), 1300);
 }
 
 // ---------- おせわ：それぞれ ----------
@@ -593,6 +638,12 @@ function lever() { const p = spot(); return { x: p.x + p.s * 1.05, y: p.y - p.s 
 cv.addEventListener('pointerdown', e => {
   if (A.stickerOpen) return;
   const x = e.clientX, y = e.clientY; cursor = { x, y, down: true };
+  if (mode === 'deco') {
+    const it = furnAt(x, y);
+    if (it) { fdrag = { it, dx: it.x * W - x, dy: it.y * H - y }; R.items.splice(R.items.indexOf(it), 1); R.items.push(it); S.tap(); try { cv.setPointerCapture(e.pointerId); } catch (er) {} }
+    else if (onPlush(x, y)) { hop(); setExpr('happy', 'open', .8, true); }
+    return;
+  }
   if (mode === 'make' || mode === 'room') {
     if (onPlush(x, y)) {
       hop(); setExpr('happy', 'open', .8, true); A.fx(x, y - 20, '💖');
@@ -625,9 +676,16 @@ cv.addEventListener('pointermove', e => {
   if (mode === 'eat' && drag) { drag.moved += Math.hypot(x - drag.f.x, y - drag.f.y); drag.f.x = x; drag.f.y = y;
     const m = mouthXY(); if (Math.hypot(x - m.x, y - m.y) < spot().s * .55) eatFood(drag.f); return; }
   if (mode === 'bath' && cursor.down) rub(x, y);
+  if (mode === 'deco' && fdrag) { fdrag.it.x = Math.max(.04, Math.min(.96, (x + fdrag.dx) / W)); fdrag.it.y = Math.max(.12, Math.min(.98, (y + fdrag.dy) / H)); }
 });
 const up = e => {
   if (cursor) cursor.down = false; rubLast = null;
+  if (mode === 'deco' && fdrag) {
+    const it = fdrag.it; fdrag = null;
+    if (e.clientY > $('tray').getBoundingClientRect().top) { R.items.splice(R.items.indexOf(it), 1); S.plop(); buildTray(); }
+    else { it.y = Math.min(it.y, ($('tray').getBoundingClientRect().top - 4) / H); S.plop(); A.fx(it.x * W, it.y * H - furnSize(it) * .5, '✨'); }
+    saveRoom();
+  }
   if (mode === 'eat' && drag) {
     const f = drag.f;
     if (drag.moved < 25) { f.fly = 0; f.fx0 = f.x; f.fy0 = f.y; } else { f.home = true; f.ret = true; }
@@ -677,6 +735,150 @@ function kirakira() {
   play(0);
 }
 
+// ---------- もようがえ ----------
+// [id, えもじ, なまえ, おおきさ, かべに かざる？]
+const FURN = [
+  ['bear', '🧸', 'くまさん', 1.3], ['yoyo', '🪀', 'ヨーヨー', .8], ['plant', '🪴', 'うえきばち', 1.8], ['sofa', '🛋️', 'ソファ', 2.6],
+  ['chair', '🪑', 'いす', 1.7], ['pic', '🖼️', 'えの がく', 1.5, 1], ['clock', '🕰️', 'とけい', 1.4, 1], ['balloon', '🎈', 'ふうせん', 1.5, 1],
+  ['mirror', '🪞', 'かがみ', 1.9, 1], ['bed', '🛏️', 'ベッド', 2.6], ['piano', '🎹', 'ピアノ', 2.0], ['flower', '🌻', 'ひまわり', 1.7],
+  ['train', '🚂', 'きしゃ', 1.4], ['dino', '🦖', 'きょうりゅう', 1.7], ['castle', '🏰', 'おしろ', 2.0], ['tent', '⛺', 'テント', 2.6],
+  ['books', '📚', 'えほん', 1.2], ['star', '🌟', 'おほしさま', 1.2, 1], ['candy', '🍭', 'キャンディ', 1.3], ['rainbow', '🌈', 'にじ', 2.0, 1],
+  ['kite', '🪁', 'たこ', 1.5, 1], ['fish', '🐠', 'おさかな', 1.2, 1],
+];
+// [id, なまえ, いろ, もよう いろ, もよう]
+const WALLS = [
+  ['pink', 'ピンクの みずたま', '#ffeef5', '#ffd9e8', 'dot'], ['sky', 'みずいろの しましま', '#e6f5ff', '#cfeaff', 'stripe'],
+  ['yellow', 'きいろの おほしさま', '#fff8d9', '#ffe27a', 'star'], ['mint', 'みどりの チェック', '#ebfbf0', '#cdf1d9', 'check'],
+  ['lilac', 'むらさきの ハート', '#f4ecff', '#e0ccff', 'heart'], ['night', 'よぞら', '#3d4285', '#ffe27a', 'star'],
+];
+const FLOORS = [
+  ['wood', 'きの ゆか', '#f6d7a8', 'rgba(0,0,0,.05)', 'board'], ['grass', 'くさはら', '#b4e594', '#97d474', 'dot'],
+  ['tile', 'みずいろの タイル', '#d9effc', '#ffffff', 'tile'], ['carpet', 'ピンクの じゅうたん', '#ffcade', '#ffb3cf', 'dot'],
+  ['checker', 'チェックの ゆか', '#fffaf0', '#ffd36b', 'checker'], ['choco', 'チョコの ゆか', '#bb8a5e', 'rgba(0,0,0,.09)', 'board'],
+];
+const FURN_BY = Object.fromEntries(FURN.map(f => [f[0], f]));
+let R = { own: ['bear', 'yoyo', 'w:pink', 'f:wood'], wall: 'pink', floor: 'wood', items: [{ id: 'bear', x: .1, y: .68 }, { id: 'yoyo', x: .19, y: .69 }] };
+try { const s = JSON.parse(localStorage.getItem('asobou.nui.room') || 'null'); if (s && s.own) R = Object.assign(R, s); } catch (e) {}
+const saveRoom = () => { try { localStorage.setItem('asobou.nui.room', JSON.stringify(R)); } catch (e) {} };
+let fdrag = null, pendingGift = null, trayTab = 'furn', bgCache = null, bgKey = '';
+
+function furnSize(it) { return Math.min(H * .14, W * .13) * FURN_BY[it.id][3]; }
+function drawFurn(front) {
+  const py = spot().y, list = R.items.filter(it => FURN_BY[it.id] && it !== (fdrag && fdrag.it)).sort((a, b) => a.y - b.y);
+  if (front && fdrag) list.push(fdrag.it);
+  for (const it of list) {
+    const isFront = it.y * H > py;
+    if (fdrag && it === fdrag.it ? !front : isFront !== front) continue;
+    const z = furnSize(it) * (fdrag && it === fdrag.it ? 1.12 : 1), x = it.x * W, y = it.y * H;
+    if (!FURN_BY[it.id][4]) { ctx.fillStyle = 'rgba(80,40,60,.16)'; ctx.beginPath(); ctx.ellipse(x, y - z * .04, z * .4, z * .08, 0, 0, 7); ctx.fill(); }
+    emo(FURN_BY[it.id][1], x, y - z * .47, z);
+  }
+}
+function furnAt(x, y) {
+  for (let i = R.items.length - 1; i >= 0; i--) { const it = R.items[i], z = furnSize(it);
+    if (Math.abs(x - it.x * W) < z * .5 && y < it.y * H + z * .05 && y > it.y * H - z * .95) return it; }
+  return null;
+}
+function starP(c, x, y, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); }
+function roomPaper() {
+  const k = R.wall + R.floor + W + 'x' + H;
+  if (k !== bgKey) {
+    bgKey = k; bgCache = bgCache || document.createElement('canvas');
+    bgCache.width = W * DPR; bgCache.height = H * DPR; const c = bgCache.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const w = WALLS.find(v => v[0] === R.wall) || WALLS[0], f = FLOORS.find(v => v[0] === R.floor) || FLOORS[0], fy = H * .66, g = U * 10;
+    c.fillStyle = w[2]; c.fillRect(0, 0, W, fy); c.fillStyle = w[3];
+    if (w[4] === 'dot') for (let x = 0; x < W + g; x += g) for (let y = U * 4; y < fy; y += g) { c.beginPath(); c.arc(x + ((y / g) % 2) * U * 5, y, U * .9, 0, 7); c.fill(); }
+    if (w[4] === 'stripe') for (let x = 0; x < W; x += g) c.fillRect(x, 0, g / 2, fy);
+    if (w[4] === 'check') { c.globalAlpha = .6; for (let x = 0; x < W; x += g) c.fillRect(x, 0, g * .35, fy); for (let y = 0; y < fy; y += g) c.fillRect(0, y, W, g * .35); c.globalAlpha = 1; }
+    if (w[4] === 'star') { let n = 0; for (let x = U * 4; x < W; x += g * 1.2) for (let y = U * 5; y < fy - U * 3; y += g * 1.2) { n++; starP(c, x + (n % 3) * U * 2.5, y + (n % 2) * U * 4, U * (n % 4 ? 1.3 : 2)); } }
+    if (w[4] === 'heart') for (let x = U * 5; x < W; x += g * 1.3) for (let y = U * 6; y < fy - U * 3; y += g * 1.3) heart(c, x + ((y / g) | 0) % 2 * U * 6, y, U * 1.6, w[3]);
+    c.fillStyle = f[2]; c.fillRect(0, fy, W, H - fy); c.fillStyle = f[3];
+    if (f[4] === 'board') for (let x = 0; x < W; x += U * 12) c.fillRect(x, fy, U * .5, H - fy);
+    if (f[4] === 'dot') for (let x = U * 3; x < W; x += U * 6) for (let y = fy + U * 3; y < H; y += U * 5) { c.beginPath(); c.arc(x + ((y / (U * 5)) | 0) % 2 * U * 3, y, U * .6, 0, 7); c.fill(); }
+    if (f[4] === 'tile') { for (let x = 0; x < W; x += U * 9) c.fillRect(x, fy, U * .5, H - fy); for (let y = fy; y < H; y += U * 9) c.fillRect(0, y, W, U * .5); }
+    if (f[4] === 'checker') for (let x = 0, i = 0; x < W; x += U * 9, i++) for (let y = fy, j = 0; y < H; y += U * 9, j++) if ((i + j) % 2) c.fillRect(x, y, U * 9, U * 9);
+    c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(0, fy - U * .8, W, U * 1.6);
+  }
+  ctx.drawImage(bgCache, 0, 0, W, H);
+}
+function itemOf(id) {
+  if (id.startsWith('w:')) { const w = WALLS.find(v => v[0] === id.slice(2)); return { n: w[1], sw: w[2], pat: w[3], ico: { dot: '・', stripe: '▮', star: '⭐', check: '▦', heart: '💜' }[w[4]] }; }
+  if (id.startsWith('f:')) { const f = FLOORS.find(v => v[0] === id.slice(2)); return { n: f[1], sw: f[2], pat: f[3], ico: { board: '🟫', dot: '・', tile: '▦', checker: '🏁' }[f[4]] }; }
+  const f = FURN_BY[id]; return { n: f[2], e: f[1] };
+}
+const ALL = [...FURN.map(f => f[0]), ...WALLS.map(w => 'w:' + w[0]), ...FLOORS.map(f => 'f:' + f[0])];
+function swHTML(o, cls) { return `<div class="${cls}" style="background:${o.sw};color:${o.pat.startsWith('rgba') ? '#7a5a3a' : o.pat}">${o.ico}</div>`; }
+
+function goDeco() {
+  mode = 'deco'; S.pop(); $('acts').classList.add('hide'); $('want').classList.remove('on'); $('deco').classList.remove('new');
+  $('home').style.display = 'none'; $('back').style.display = 'block'; $('remake').style.display = 'none'; $('deco').style.display = 'none';
+  $('tray').classList.remove('hide'); buildTray();
+  tip('🛋️ すきな ところに かざってね', 3000); A.say('もようがえ しよう！ すきな ところに かざってね');
+}
+function buildTray() {
+  const tt = $('ttabs'); tt.innerHTML = '';
+  for (const [k, i, n] of [['furn', '🪑', 'かぐ'], ['wall', '🧱', 'かべ'], ['floor', '🟫', 'ゆか']]) {
+    const b = document.createElement('button'); b.innerHTML = `${i}<b>${n}</b>`; b.classList.toggle('on', trayTab === k);
+    b.addEventListener('pointerdown', e => { e.stopPropagation(); trayTab = k; S.tap(); buildTray(); }); tt.appendChild(b);
+  }
+  const box = $('titems'), keep = box.scrollLeft; box.innerHTML = '';
+  const ids = trayTab === 'furn' ? FURN.map(f => f[0]) : trayTab === 'wall' ? WALLS.map(w => 'w:' + w[0]) : FLOORS.map(f => 'f:' + f[0]);
+  for (const id of ids) {
+    const b = document.createElement('button'), o = itemOf(id), have = R.own.includes(id);
+    if (!have) { b.className = 'lock'; b.innerHTML = '<span class="e">🎁</span><span class="n">？</span>'; }
+    else {
+      b.innerHTML = (o.e ? `<span class="e">${o.e}</span>` : swHTML(o, 'sw')) + `<span class="n">${o.n}</span>`;
+      const on = trayTab === 'furn' ? R.items.some(it => it.id === id) : trayTab === 'wall' ? R.wall === id.slice(2) : R.floor === id.slice(2);
+      b.classList.toggle('on', on);
+    }
+    let sx = 0;
+    b.addEventListener('pointerdown', e => { sx = e.clientX; });
+    b.addEventListener('pointerup', e => { if (Math.abs(e.clientX - sx) < 12) trayPick(id, have); });
+    box.appendChild(b);
+  }
+  box.scrollLeft = keep;
+}
+function trayPick(id, have) {
+  if (!have) { S.tap(); A.say('おせわ すると もらえるよ'); tip('🎁 おせわ すると もらえるよ', 1800); return; }
+  const o = itemOf(id);
+  if (trayTab === 'furn') {
+    const i = R.items.findIndex(it => it.id === id);
+    if (i >= 0) { R.items.splice(i, 1); S.plop(); }
+    else {
+      const f = FURN_BY[id], side = Math.random() < .5 ? -1 : 1, top = ($('tray').getBoundingClientRect().top - 4) / H;
+      const it = { id, x: .5 + side * (.2 + Math.random() * .22), y: f[4] ? .2 + Math.random() * .25 : Math.min(top, .7 + Math.random() * .1) };
+      R.items.push(it); S.sparkle(); A.fx(it.x * W, it.y * H - furnSize(it) * .5, '✨'); A.say(o.n);
+    }
+  } else { if (trayTab === 'wall') R.wall = id.slice(2); else R.floor = id.slice(2); S.sparkle(); A.say(o.n); }
+  saveRoom(); buildTray();
+}
+
+// ---------- プレゼント ----------
+let giftId = null, giftAward = false;
+function gift(aw) {
+  if (mode !== 'room' || A.stickerOpen) { pendingGift = aw; return; }
+  const pool = ALL.filter(id => !R.own.includes(id));
+  if (!pool.length) { if (aw) A.award(); return; }
+  const furn = pool.filter(id => FURN_BY[id]), pick = furn.length && Math.random() < .7 ? A.pick(furn) : A.pick(pool);
+  giftId = pick; giftAward = aw; R.own.push(pick); saveRoom();
+  const g = $('gift'); g.classList.remove('open'); g.classList.add('show'); $('gmsg').textContent = '🎁 プレゼント！ タッチして あけてね';
+  S.chime(); A.say('プレゼント だよ！ タッチして あけてね'); lastWantSay = time + 12;
+}
+$('gbox').addEventListener('pointerdown', e => {
+  e.stopPropagation(); if (!giftId) return;
+  const o = itemOf(giftId), g = $('gift'); g.classList.add('open');
+  $('gshow').innerHTML = o.e ? `<div class="e">${o.e}</div>` : swHTML(o, 'sw'); $('gname').textContent = o.n; $('gmsg').textContent = '✨ やったね！ ✨';
+  S.fanfare(); A.confetti(W / 2, H * .45, 24); A.say([o.n, 'を もらったよ！']); $('deco').classList.add('new');
+});
+function closeGift(go) {
+  $('gift').classList.remove('show', 'open'); giftId = null; S.tap();
+  if (go) goDeco();
+  if (giftAward) A.award();
+  giftAward = false;
+}
+$('gput').addEventListener('pointerdown', e => { e.stopPropagation(); closeGift(true); });
+$('gok').addEventListener('pointerdown', e => { e.stopPropagation(); closeGift(false); });
+
 // ---------- かく ----------
 function emo(e, x, y, s) { ctx.fillStyle = '#000'; ctx.font = `${s}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e, x, y); }
 function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
@@ -688,7 +890,7 @@ function roomBG(wall, wall2, floor) {
   ctx.fillStyle = 'rgba(0,0,0,.05)'; for (let x = 0; x < W; x += U * 12) ctx.fillRect(x, fy, U * .5, H - fy);
 }
 function drawRoom() {
-  roomBG('#ffeef5', '#ffd9e8', '#f6d7a8');
+  roomPaper();
   // まど
   const wx = W * .1, wy = H * .14, ww = Math.min(W * .18, H * .3), wh = ww * .8;
   ctx.fillStyle = '#fff'; rrect(wx - 8, wy - 8, ww + 16, wh + 16, 16); ctx.fill();
@@ -698,8 +900,6 @@ function drawRoom() {
   // ラグ
   const p = spot(); ctx.fillStyle = '#ffc2dc'; ctx.beginPath(); ctx.ellipse(p.x, p.y + p.s * .05, p.s * 2.6, p.s * .5, 0, 0, 7); ctx.fill();
   ctx.strokeStyle = '#fff'; ctx.setLineDash([U * 1.4, U * 1]); ctx.lineWidth = U * .5; ctx.beginPath(); ctx.ellipse(p.x, p.y + p.s * .05, p.s * 2.35, p.s * .4, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-  // おもちゃ
-  emo('🧸', W * .1, H * .6, Math.min(W, H) * .09); emo('🪀', W * .18, H * .64, Math.min(W, H) * .05);
 }
 function shadow(p) { const y = spot().y + p.s * .02, g = ctx.createRadialGradient(p.x, y, 0, p.x, y, p.s * 1.15);
   g.addColorStop(0, 'rgba(120,60,90,.28)'); g.addColorStop(1, 'rgba(120,60,90,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(p.x, y, p.s * (VEH[L.animal] ? 1.9 : 1.15), p.s * .24, 0, 0, 7); ctx.fill(); }
@@ -725,9 +925,10 @@ function drawMain() {
     ctx.fillText(NAMES[L.animal], sp.x, Math.max(sp.s * .5, sp.y - sp.s * (L.animal === 'rabbit' ? 4.0 : L.acc === 'hat' || L.acc === 'crown' ? 3.75 : 3.4)));
     return;
   }
-  if (mode === 'room' || mode === 'eat' || mode === 'play') {
-    drawRoom(); shadow(p);
+  if (mode === 'room' || mode === 'eat' || mode === 'play' || mode === 'deco') {
+    drawRoom(); drawFurn(false); shadow(p);
     drawPlush(ctx, L, p.x, p.y, p.s, plushPose());
+    drawFurn(true);
     if (mode === 'eat') {
       // よだれかけ
       const h = headXY();
