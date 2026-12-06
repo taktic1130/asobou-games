@@ -43,7 +43,7 @@ def add(t):
 for f in sorted(ROOT.glob('*.html')) + [ROOT / 'common.js']:
     s = f.read_text(encoding='utf-8')
     for line in s.splitlines():
-        if 'say(' in line or 'Say(' in line or "say: '" in line:
+        if 'say(' in line or 'Say(' in line or "say: '" in line or 'partyEnd(' in line:
             for t in strs(line):
                 if t and not t[0] in ' 、' and not t.endswith(' ') and JP.search(t)                         and not any(ord(ch) > 0xFFFF for ch in t) and not t.startswith('りょう') and (JP.match(t[0]) or t[0].isdigit()):
                     add(t)
@@ -108,6 +108,12 @@ add('を もらったよ！')
 for t in re.findall(r"\['[^']+', '([^']+)'\]", re.search(r"const FOODS = \[(.*?)\];", nui, re.S).group(1)):
     add(t)
 add('が たべたいな！')
+for ch, w in re.findall(r"\['(.)', '([^']+)', '[^']+'\]", re.search(r"const KANA = \[(.*?)\];", nui, re.S).group(1)):
+    add(f'{w}の 「{ch}」は どれかな？')
+    add(f'ぴんぽーん！ {w}の 「{ch}」！')
+for yomi, w in re.findall(r"\['[A-Z]', '([^']+)', '([^']+)', '[^']+'\]", re.search(r"const ABC = \[(.*?)\];", nui, re.S).group(1)):
+    add(f'{w}の {yomi}は どれかな？')
+    add(f'ぴんぽーん！ {yomi}！ {w}！')
 for t in re.findall(r"'([^']+)'", re.search(r"const NUMS = \[(.*?)\];", nui, re.S).group(1)):
     add(t)
 add('こんどは')
