@@ -70,6 +70,13 @@
   #tip.show { transform: translateX(-50%) scale(1); }
 
   /* もようがえ */
+  #dancebtn { position: fixed; right: 186px; top: 14px; z-index: 6; height: 72px; padding: 0 22px; border-radius: 40px; border: 6px solid #fff; background: #ff9f43;
+    color: #fff; font-size: 28px; font-weight: bold; box-shadow: 0 6px 0 rgba(0,0,0,.12); animation: hop .7s ease-in-out infinite; white-space: nowrap; }
+  #dmoves { position: fixed; left: 50%; bottom: 3vh; transform: translateX(-50%); display: flex; gap: 3vw; z-index: 4; }
+  #dmoves button { width: clamp(90px, 17vh, 160px); aspect-ratio: 1; border-radius: 50%; border: 7px solid #fff; font-size: clamp(46px, 9vh, 86px); padding: 0;
+    box-shadow: 0 7px 0 rgba(0,0,0,.15); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; }
+  #dmoves button b { font-size: clamp(12px, 2vh, 18px); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.2); }
+  #dmoves button:active { transform: scale(.88); }
   #decodone { position: fixed; right: 3vw; bottom: calc(23.6vh + 14px); z-index: 6; height: 72px; padding: 0 26px; border-radius: 40px; border: 6px solid #fff; background: #ff4f9a;
     color: #fff; font-size: 28px; font-weight: bold; box-shadow: 0 6px 0 rgba(0,0,0,.12); animation: pulse 1.3s infinite; white-space: nowrap; }
   #decodone:active { transform: scale(.92); }
@@ -149,6 +156,7 @@
     #pg { left: 3vw; right: 3vw; top: 54vh; bottom: 2vh; align-content: stretch; } #pg.mem { grid-template-rows: repeat(2, 1fr); } #pg.cnt { grid-template-rows: repeat(4, 1fr); }
     #pg button, #pg.mem button { aspect-ratio: auto; } #bignum { left: 82vw; top: 14vh; }
     #pmenu button { width: 40vw; }
+    #dancebtn { right: auto; left: 100px; top: 100px; }
     #decodone { bottom: calc(27.6vh + 14px); }
     #tray { flex-direction: column; height: 26vh; } #ttabs { flex-direction: row; } #ttabs button { width: auto; flex-direction: row; gap: 1vw; }
   }
@@ -165,6 +173,8 @@
 <div id="bignum" class="hide"></div>
 <div id="jkb" class="hide"></div>
 <div id="jkscore" class="hide"></div>
+<button id="dancebtn" class="hide">💃 いっしょに おどる</button>
+<div id="dmoves" class="hide"></div>
 <button id="decodone" class="hide">🧸 おせわに もどる</button>
 <div id="tray" class="hide"><div id="ttabs"></div><div id="titems"></div></div>
 <div id="gift"><div id="gmsg">🎁 プレゼント！</div><div id="gbox">🎁</div>
@@ -504,6 +514,8 @@ function spot() {
   if (mode === 'toilet') return { x: W * .5, y: H * .62, s };
   if (mode === 'bath') return { x: W * .5, y: H * .66, s };
   if (mode === 'sleep') return { x: W * .45, y: H * .7, s };
+  if (mode === 'dance') return { x: W * (W > H ? .36 : .3), y: H * .72, s: W > H ? s : s * .85 };
+  if (mode === 'room') return { x: W * mainX, y: H * .7, s };
   if (mode === 'play' && (pgame === 'mem' || pgame === 'count')) return W > H ? { x: W * .2, y: H * .74, s: Math.min(s, W * .1) } : { x: W * .5, y: H * .4, s: s * .8 };
   return { x: W * .5, y: H * .7, s };
 }
@@ -609,7 +621,7 @@ function goRoom(fresh) {
   $('maker').classList.add('hide'); $('acts').classList.remove('hide');
   $('home').style.display = ''; $('back').style.display = 'none'; $('remake').style.display = 'block'; $('deco').style.display = 'block';
   $('tray').classList.add('hide'); $('decodone').classList.add('hide'); fdrag = null; stopSong(); eparts = []; hidePG(); ball = null; pgame = null;
-  buildActs(); stepT = 0;
+  buildActs(); stepT = 0; $('dmoves').classList.add('hide'); $('dancebtn').classList.toggle('hide', !(fr && fr.st !== 'out'));
   if (pendingGift !== null) { const a = pendingGift; pendingGift = null; setTimeout(() => gift(a), 900); }
   if (fresh) { S.fanfare(); hop(); setExpr('happy', 'open', 1.2, true); A.say([NAMES[L.animal], 'よろしくね！']); lastWantSay = time + 4; }
 }
@@ -622,7 +634,7 @@ function tip(t, ms) {
 function enter(m) {
   mode = m; $('acts').classList.add('hide'); $('want').classList.remove('on');
   $('home').style.display = 'none'; $('back').style.display = 'block'; $('remake').style.display = 'none'; $('deco').style.display = 'none';
-  hidePG(); ball = null; pgame = null;
+  hidePG(); ball = null; pgame = null; $('dancebtn').classList.add('hide'); $('dmoves').classList.add('hide');
   step = ''; stepT = 0; prog = 0; cnt = 0; wins = 0; wish = null; bubbles = []; drag = null; stopSong();
 }
 function finish(k) {
@@ -777,6 +789,8 @@ cv.addEventListener('pointerdown', e => {
     else if (onPlush(x, y)) { hop(); setExpr('happy', 'open', .8, true); }
     return;
   }
+  if (mode === 'room' && fr && fr.st === 'stay' && friendHit(x, y)) { fr.jumpT = 0; S.boing(); startDance(); return; }
+  if (mode === 'dance') { if (onPlush(x, y)) { hop(); } else if (friendHit(x, y)) { fr.jumpT = 0; S.boing(); } else A.fx(x, y, A.pick(['🎵', '✨', '💖'])); return; }
   if (mode === 'make' || mode === 'room') {
     if (onPlush(x, y)) {
       hop(); setExpr('happy', 'open', .8, true); A.fx(x, y - 20, '💖');
@@ -1026,6 +1040,137 @@ function countTap(b) {
   } else A.say(NUMS[cnt - 1]);
 }
 
+// ---------- おともだち ----------
+let fr = null, nextVisit = 40, mainX = .5, spinT = -1;
+function randLook() {
+  const an = A.pick(ANIMALS.filter(a => !VEH[a[0]]))[0];
+  return { animal: an, color: A.pick(BODY.slice(0, 12)), clothes: A.pick(CLOTHES)[0], ccolor: A.pick(CCOL), acc: A.pick(ACC)[0] };
+}
+function friendArrive() {
+  fr = { L: randLook(), x: 1.2, tx: .74, st: 'in', stay: 0, jumpT: -1, armsUp: 0, spinT: -1, danced: false };
+  [1319, 1047].forEach((f, i) => A.tone(f, .6, 'sine', .18, i * .35));
+  setTimeout(() => { if (!fr) return; A.say([NAMES[fr.L.animal], 'が あそびに きたよ！']); }, 800);
+  if (mode === 'room') $('dancebtn').classList.remove('hide');
+}
+function friendLeave() {
+  if (!fr) return; fr.st = 'out'; fr.tx = 1.25; $('dancebtn').classList.add('hide'); nextVisit = time + 70 + Math.random() * 80;
+}
+function stepFriend(dt) {
+  const target = mode === 'room' && fr && fr.st !== 'out' ? .4 : .5; mainX += (target - mainX) * Math.min(1, dt * 3);
+  if (mode === 'room' && !fr && time > nextVisit && !$('gift').classList.contains('show') && !A.stickerOpen) friendArrive();
+  if (!fr) return;
+  if (fr.jumpT >= 0) { fr.jumpT += dt / .5; if (fr.jumpT >= 1) fr.jumpT = -1; }
+  if (fr.spinT >= 0) { fr.spinT += dt / .6; if (fr.spinT >= 1) fr.spinT = -1; }
+  if (mode === 'dance') return;
+  const d = fr.tx - fr.x; fr.x += Math.sign(d) * Math.min(Math.abs(d), dt * .35);
+  if (fr.st === 'in' && Math.abs(d) < .001) fr.st = 'stay';
+  if (fr.st === 'stay' && mode === 'room') { fr.stay += dt; if (fr.stay > 35) { A.say('またね！'); friendLeave(); } }
+  if (fr.st === 'out' && fr.x >= 1.24) fr = null;
+}
+function friendPose(dancing) {
+  const blink = (time + 1.3) % 3.7 < .12;
+  return { eyes: blink ? 'closed' : time < fr.armsUp ? 'happy' : 'open', mouth: dancing || time < fr.armsUp ? 'open' : 'smile', arms: time < fr.armsUp ? 'up' : 'down',
+    sq: Math.sin(time * 2.4 + 1) * .014, t: time + 2 };
+}
+function drawFriendAt(x, y, s, pose, rot, sx) {
+  const j = fr.jumpT >= 0 ? Math.sin(Math.PI * fr.jumpT) * s * .55 : 0;
+  const g = ctx.createRadialGradient(x, y, 0, x, y, s * 1.15); g.addColorStop(0, 'rgba(120,60,90,.25)'); g.addColorStop(1, 'rgba(120,60,90,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, s * 1.15, s * .24, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0); ctx.scale(sx || 1, 1); ctx.translate(-x, -y);
+  drawPlush(ctx, fr.L, x, y - j, s, pose); ctx.restore();
+}
+function drawFriendRoom() {
+  if (!fr) return;
+  const s = spot().s * .88, walking = fr.st !== 'stay';
+  const x = fr.x * W, y = H * .7 - (walking ? Math.abs(Math.sin(time * 9)) * s * .12 : 0);
+  drawFriendAt(x, y, s, friendPose(false), walking ? Math.sin(time * 9) * .06 : 0, fr.st === 'out' ? -1 : 1);
+}
+function friendHit(x, y) { if (!fr) return false; const s = spot().s * .88, fx = (mode === 'dance' ? danceFX() : fr.x * W); return Math.abs(x - fx) < s * 1.1 && y < H * .72 && y > H * .72 - s * 3.2; }
+function danceFX() { return W * (W > H ? .64 : .7); }
+// ダンス
+function startDance() {
+  if (!fr) return;
+  enter('dance'); fr.st = 'stay'; fr.danced = true; cnt = 0;
+  const m = $('dmoves'); m.innerHTML = ''; m.classList.remove('hide');
+  [['jump', '⭐', 'ジャンプ', '#ffb84d'], ['banzai', '🙌', 'ばんざい', '#ff7eb6'], ['spin', '🌀', 'くるりん', '#6fb8ff']].forEach(([k, i, n, c]) => {
+    const b = document.createElement('button'); b.style.background = c; b.innerHTML = `${i}<b>${n}</b>`;
+    b.addEventListener('pointerdown', e => { e.stopPropagation(); danceMove(k); }); m.appendChild(b);
+  });
+  tip('💃 ボタンで ダンス！', 2500); A.say('いっしょに おどろう！');
+  danceMusic();
+}
+function burstAt(x, y, list, n, sp, up) {
+  const R0 = Math.min(W, H);
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + Math.random() * .3, v = sp * (.7 + Math.random() * .5);
+    eparts.push({ e: A.pick(list), x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (up || 0), g: up ? -40 : 260, life: 1.3, sz: R0 * (.045 + Math.random() * .03), rot: 0, vr: (Math.random() - .5) * 6 }); }
+}
+function danceMove(k) {
+  if (mode !== 'dance' || !song) return;
+  cnt++; ST.play = Math.min(100, ST.play + 4);
+  const p = spot(), R0 = Math.min(W, H), fx = danceFX();
+  if (k === 'jump') { hop(); fr.jumpT = 0; for (const x of [p.x, fx]) burstAt(x, p.y - p.s * 2, ['⭐', '🌟', '✨'], 6, R0 * .35); A.say('ジャンプ！'); }
+  if (k === 'banzai') { armsUp = time + 1.1; fr.armsUp = time + 1.1; setExpr('happy', 'open', 1.1, true); for (const x of [p.x, fx]) burstAt(x, p.y - p.s * 2.6, ['💖', '💕', '🎵'], 5, R0 * .2, R0 * .3); A.say('ばんざーい！'); }
+  if (k === 'spin') { spinT = 0; fr.spinT = 0; for (const x of [p.x, fx]) burstAt(x, p.y - p.s, ['🌸', '✨', '🌈'], 6, R0 * .3); A.say('くるりん！'); }
+  [784, 988, 1175].forEach((f, i) => A.tone(f * (k === 'spin' ? 1.25 : k === 'banzai' ? 1.12 : 1), .15, 'triangle', .1, i * .05));
+  if (cnt % 6 === 0) setTimeout(() => mode === 'dance' && A.say('じょうず じょうず！'), 700);
+}
+function danceMusic() {
+  stopSong();
+  let a; try { a = A.ac(); } catch (e) { return; }
+  const m = a.createGain(); m.gain.value = .8; m.connect(a.destination);
+  const beat = .48, t0 = a.currentTime + .4, N = { C: 523.25, D: 587.33, E: 659.26, F: 698.46, G: 783.99, A: 880, B: 987.77, c: 1046.5, d: 1174.66 };
+  const MEL = ['C E G E C E G .', 'F A c A F A c .', 'G B d B G B d .', 'c . G . E . C .', 'E E G G A A G .', 'F F E E D D C .', 'G G A B c c d .', 'c G E G c . . .'];
+  const ROOT = [130.81, 174.61, 196, 130.81, 130.81, 174.61, 196, 130.81];
+  const nz = a.createBuffer(1, a.sampleRate * .2, a.sampleRate), nd = nz.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const osc = (type, f, t, d, v, f2) => { const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(m); o.start(t); o.stop(t + d + .05); };
+  const hit = (t, d, v, fq, type) => { const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); src.buffer = nz; f.type = type; f.frequency.value = fq;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); src.connect(f).connect(g).connect(m); src.start(t); src.stop(t + d + .02); };
+  const bars = [...MEL.keys(), ...MEL.keys()];
+  bars.forEach((bi, b) => {
+    const tb = t0 + b * beat * 4;
+    MEL[bi].split(' ').forEach((n, i) => { if (n === '.') return; const t = tb + i * beat / 2; osc('square', N[n], t, beat * .45, .045); osc('triangle', N[n], t, beat * .6, .06); });
+    for (let q = 0; q < 4; q++) {
+      const t = tb + q * beat;
+      osc('sine', 150, t, .18, .5, 45);                                   // キック
+      hit(t + beat / 2, .05, .12, 7000, 'highpass');                       // ハイハット
+      if (q % 2) hit(t, .14, .25, 1800, 'bandpass');                       // クラップ
+      osc('triangle', ROOT[bi] * (q % 2 ? 2 : 1), t, beat * .8, .14);     // ベース
+    }
+  });
+  song = { a, m, t0, end: t0 + bars.length * beat * 4, beat };
+}
+function danceBeat() { return song && song.beat ? (song.a.currentTime - song.t0) / song.beat : time * 2; }
+function drawDance() {
+  drawRoom(); drawFurn(false);
+  const bt = danceBeat(), ph = bt - Math.floor(bt), on = bt >= 0;
+  // ミラーボールの ひかり
+  ctx.fillStyle = 'rgba(40,20,70,.32)'; ctx.fillRect(0, 0, W, H);
+  const cols = ['255,94,126', '255,210,63', '63,167,255', '126,224,138', '197,139,255'];
+  for (let i = 0; i < 5; i++) { const a = time * .7 + i * 1.26, x = W / 2 + Math.cos(a) * W * .35, y = H * .55 + Math.sin(a * 1.3) * H * .2;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, H * .22); g.addColorStop(0, `rgba(${cols[i]},.35)`); g.addColorStop(1, `rgba(${cols[i]},0)`); ctx.fillStyle = g; ctx.fillRect(x - H * .22, y - H * .22, H * .44, H * .44); }
+  emo('🪩', W / 2, H * .09, Math.min(W, H) * .1);
+  const bounce = on ? Math.abs(Math.sin(Math.PI * bt)) : 0, sw = on ? Math.sin(Math.PI * bt) * .12 : 0;
+  // じぶん
+  const p = plushXY(), pose = plushPose(); pose.mouth = 'open'; pose.sq = (1 - ph) * .06 * (on ? 1 : 0);
+  const sx = spinT >= 0 ? Math.cos(spinT * Math.PI * 2) : 1;
+  shadow(p); ctx.save(); ctx.translate(p.x, spot().y); ctx.rotate(sw); ctx.scale(sx, 1); ctx.translate(-p.x, -spot().y);
+  drawPlush(ctx, L, p.x, p.y - bounce * p.s * .18, p.s, pose); ctx.restore();
+  // おともだち
+  if (fr) { const s = spot().s * .88, fp = friendPose(true); fp.sq = pose.sq;
+    drawFriendAt(danceFX(), H * .72 - bounce * s * .18, s, fp, -sw, fr.spinT >= 0 ? Math.cos(fr.spinT * Math.PI * 2) : 1); }
+  drawFurn(true);
+  if (on && Math.random() < .04) eparts.push({ e: A.pick(['🎵', '🎶']), x: Math.random() * W, y: H * .6, vx: 0, vy: -H * .12, g: 0, life: 1.6, sz: Math.min(W, H) * .05, rot: 0, vr: 0 });
+  if (spinT >= 0) { spinT += 1 / 60 / .6; if (spinT >= 1) spinT = -1; }
+  // おわり
+  if (song && song.beat && song.a.currentTime > song.end) {
+    song = null; S.fanfare(); A.say('たのしかった！ またね！'); tip('🎉 たのしかった！', 2200); setExpr('happy', 'open', 2, true); hop(); fr.armsUp = time + 2;
+    ST.play = 100; saveST(); $('dmoves').classList.add('hide');
+    setTimeout(() => { if (mode !== 'dance') return; goRoom(false); friendLeave(); cares++; setTimeout(() => gift(cares % 3 === 0), 1500); }, 2400);
+  }
+}
+$('dancebtn').addEventListener('pointerdown', e => { e.stopPropagation(); S.pop(); startDance(); });
+
 // ---------- もようがえ ----------
 // [id, えもじ, なまえ, おおきさ, かべに かざる？]
 const FURN = [
@@ -1216,8 +1361,9 @@ function drawMain() {
     ctx.fillText(NAMES[L.animal], sp.x, Math.max(sp.s * .5, sp.y - sp.s * (L.animal === 'rabbit' ? 4.0 : L.acc === 'hat' || L.acc === 'crown' ? 3.75 : 3.4)));
     return;
   }
+  if (mode === 'dance') { drawDance(); return; }
   if (mode === 'room' || mode === 'eat' || mode === 'play' || mode === 'deco') {
-    drawRoom(); drawFurn(false); drawBallAt(true); shadow(p);
+    drawRoom(); drawFurn(false); drawBallAt(true); if (mode === 'room') drawFriendRoom(); shadow(p);
     drawPlush(ctx, L, p.x, p.y, p.s, plushPose());
     drawFurn(true);
     if (mode === 'play' && pgame === 'jk') drawJk();
@@ -1342,6 +1488,7 @@ function loop(now) {
     else w.classList.remove('on');
     for (const b of $('acts').children) b.classList.toggle('want', b.dataset.k === wanted);
   }
+  stepFriend(dt);
   ctx.clearRect(0, 0, W, H);
   drawMain();
   for (const p of parts) {
