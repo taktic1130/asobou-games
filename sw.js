@@ -1,5 +1,5 @@
 // オフラインでも あそべるように ぜんぶ ほぞんしておく
-const CACHE = 'asobou-v18';
+const CACHE = 'asobou-v19';
 const FILES = ['./', './index.html', './shinkansen.html', './cooking.html', './fumikiri.html', './senro.html', './arai.html', './cake.html', './iromaze.html', './nuigurumi.html', './xmas.html', './stickers.html', './common.js', './voice/list.js',
   './manifest.json', './icon-192.png', './icon-512.png'];
 
